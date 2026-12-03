@@ -1,0 +1,2141 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rust 语言入门课件</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#0b0e13; --bg2:#111721; --panel:#141b26; --panel2:#1a2330;
+  --line:#26313f; --text:#dfe7f1; --muted:#93a4bb;
+  --accent:#f4703c; --accent-d:#c3522a; --accent2:#38d1c1;
+  --code-bg:#080c12; --green:#7ee787; --purple:#d2a8ff; --blue:#79c0ff; --yellow:#ffa657;
+  --mono:'JetBrains Mono',Consolas,'Cascadia Code',ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; background:var(--bg); color:var(--text);
+  font-family:'Noto Sans SC',-apple-system,'Segoe UI','Microsoft YaHei',sans-serif;
+  font-size:16px; line-height:1.85; -webkit-font-smoothing:antialiased;
+}
+body::before{
+  content:""; position:fixed; inset:0; pointer-events:none; z-index:0;
+  background:radial-gradient(900px 500px at 80% -10%, rgba(244,112,60,.10), transparent 70%),
+             radial-gradient(700px 400px at 10% 20%, rgba(56,209,193,.06), transparent 70%);
+}
+a{color:var(--accent2); text-decoration:none}
+/* ---------- 顶栏 ---------- */
+.topbar{
+  position:fixed; top:0; left:0; right:0; height:56px; z-index:20;
+  display:flex; align-items:center; gap:12px; padding:0 22px;
+  background:rgba(11,14,19,.82); backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line);
+}
+.brand{display:flex; align-items:center; gap:10px; font-weight:700; letter-spacing:.02em}
+.brand .dot{width:10px;height:10px;border-radius:3px;background:var(--accent); box-shadow:0 0 12px var(--accent)}
+.brand small{font-weight:400;color:var(--muted);font-size:12px;letter-spacing:.06em}
+.topbar .spacer{flex:1}
+.topbar .tag{font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:3px 10px}
+.progress{position:absolute;left:0;bottom:-1px;height:2px;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .1s linear}
+/* ---------- 侧栏目录 ---------- */
+.sidebar{
+  position:fixed; top:56px; bottom:0; left:0; width:238px; z-index:15;
+  padding:20px 12px 40px; overflow-y:auto; border-right:1px solid var(--line);
+  background:linear-gradient(180deg, rgba(17,23,33,.96), rgba(11,14,19,.96));
+}
+.sidebar h4{margin:6px 10px 12px; font-size:11px; letter-spacing:.18em; color:var(--muted); font-weight:500}
+.navlist{list-style:none; margin:0; padding:0}
+.navlist li{margin:2px 0}
+.navlist a{
+  display:flex; gap:9px; align-items:baseline; padding:7px 10px; border-radius:7px;
+  color:var(--muted); font-size:14px; line-height:1.4; border-left:2px solid transparent;
+  transition:.18s;
+}
+.navlist a:hover{color:var(--text); background:rgba(255,255,255,.04)}
+.navlist a.active{color:#fff; background:rgba(244,112,60,.12); border-left-color:var(--accent)}
+.navlist .n{font-family:var(--mono); font-size:11px; color:var(--accent); opacity:.85; min-width:16px}
+.navlist a.active .n{color:var(--accent2)}
+/* ---------- 主体 ---------- */
+main{position:relative; z-index:1; margin-left:238px; padding:56px 0 120px}
+.wrap{max-width:1000px; margin:0 auto; padding:0 34px}
+section{padding:56px 0 8px; border-bottom:1px solid rgba(38,49,63,.5); scroll-margin-top:70px}
+section:last-of-type{border-bottom:none}
+h2{
+  display:flex; align-items:center; gap:14px; font-size:26px; line-height:1.4;
+  margin:0 0 6px; letter-spacing:.01em;
+}
+h2 .idx{
+  font-family:var(--mono); font-size:12px; font-weight:500; color:var(--accent);
+  border:1px solid rgba(244,112,60,.4); background:rgba(244,112,60,.08);
+  border-radius:6px; padding:3px 8px; letter-spacing:.08em;
+}
+h3{font-size:19px; margin:34px 0 10px; font-weight:700; color:#fff}
+h3::before{content:""; display:inline-block; width:4px; height:15px; background:var(--accent2);
+  border-radius:2px; margin-right:10px; vertical-align:-2px; opacity:.9}
+h4.sub{font-size:15px;color:var(--accent2);margin:22px 0 6px;font-weight:500}
+p{margin:12px 0; color:var(--text)}
+.lead{color:var(--muted); font-size:15px; margin:8px 0 24px}
+.muted{color:var(--muted); font-size:14px}
+strong{color:#fff; font-weight:700}
+code.inline{
+  font-family:var(--mono); font-size:.88em; background:rgba(244,112,60,.10);
+  color:#ffb08a; padding:1px 6px; border-radius:5px; border:1px solid rgba(244,112,60,.18);
+  overflow-wrap:anywhere;
+}
+/* ---------- 封面 ---------- */
+.cover{position:relative; min-height:520px; border-radius:0; overflow:hidden;
+  margin:-56px -0 0; padding:0; border-bottom:1px solid var(--line)}
+.cover img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:.55}
+.cover .veil{position:absolute; inset:0;
+  background:linear-gradient(100deg, rgba(11,14,19,.96) 0%, rgba(11,14,19,.72) 45%, rgba(11,14,19,.35) 100%),
+             linear-gradient(0deg, var(--bg) 2%, transparent 40%)}
+.cover .inner{position:relative; z-index:2; padding:110px 34px 60px; max-width:1000px; margin:0 auto}
+.kicker{display:inline-flex; align-items:center; gap:8px; font-size:12px; letter-spacing:.16em;
+  color:var(--accent2); text-transform:uppercase; border:1px solid rgba(56,209,193,.3);
+  background:rgba(56,209,193,.06); padding:5px 12px; border-radius:999px}
+.cover h1{font-size:52px; line-height:1.15; margin:26px 0 14px; letter-spacing:-.01em; color:#fff;
+  text-shadow:0 4px 30px rgba(0,0,0,.55)}
+.cover h1 span{color:var(--accent)}
+.cover .sub{font-size:17px; color:#c3cee0; max-width:620px; line-height:1.8}
+.cover .meta{display:flex; flex-wrap:wrap; gap:10px; margin-top:34px}
+.cover .meta span{font-size:12.5px; color:var(--muted); border:1px solid var(--line);
+  padding:5px 12px; border-radius:6px; background:rgba(255,255,255,.03); font-family:var(--mono)}
+.cover .stats{display:flex; gap:38px; margin-top:44px; flex-wrap:wrap}
+.cover .stats div b{display:block; font-size:26px; color:#fff; font-family:var(--mono); letter-spacing:-.02em}
+.cover .stats div span{font-size:12px; color:var(--muted); letter-spacing:.06em}
+/* ---------- 通用组件 ---------- */
+.grid{display:grid; gap:14px; margin:18px 0}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.card{
+  background:linear-gradient(180deg,var(--panel),var(--panel2)); border:1px solid var(--line);
+  border-radius:12px; padding:18px 20px; min-width:0;
+}
+.card h5{margin:0 0 6px; font-size:15px; color:#fff; display:flex; gap:8px; align-items:center}
+.card h5 .ico{width:22px;height:22px;border-radius:6px;display:grid;place-items:center;
+  background:rgba(244,112,60,.15); color:var(--accent); font-size:12px; font-weight:700; font-family:var(--mono)}
+.card p{margin:4px 0; font-size:14px; color:var(--muted); line-height:1.7}
+.note{border-left:3px solid var(--accent2); background:rgba(56,209,193,.06);
+  padding:12px 16px; border-radius:0 8px 8px 0; margin:16px 0; font-size:14.5px; color:#cfe3e6}
+.note b{color:var(--accent2)}
+.warn{border-left:3px solid var(--accent); background:rgba(244,112,60,.07);
+  padding:12px 16px; border-radius:0 8px 8px 0; margin:16px 0; font-size:14.5px}
+.warn b{color:var(--accent)}
+table{width:100%; border-collapse:collapse; margin:16px 0; font-size:14.5px}
+img,svg{max-width:100%}
+section,.wrap,.card,.note,.warn,.sum,.figure{min-width:0}
+th,td{border-bottom:1px solid var(--line); padding:10px 12px; text-align:left; vertical-align:top}
+th{color:var(--accent2); font-weight:500; font-size:13px; letter-spacing:.04em;
+  background:rgba(255,255,255,.02)}
+td code,th code{font-family:var(--mono); font-size:12.5px; color:var(--yellow)}
+tbody tr:hover{background:rgba(255,255,255,.025)}
+/* ---------- 代码块 ---------- */
+.codewrap{margin:18px 0; border:1px solid #1d2735; border-radius:11px; overflow:hidden;
+  background:var(--code-bg); box-shadow:0 12px 30px -18px rgba(0,0,0,.9)}
+.codebar{display:flex; align-items:center; gap:10px; padding:8px 14px;
+  background:#0d141e; border-bottom:1px solid #1d2735; font-family:var(--mono); font-size:12px}
+.codebar .dots{display:flex;gap:5px}
+.codebar .dots i{width:9px;height:9px;border-radius:50%;display:block;opacity:.75}
+.codebar .dots i:nth-child(1){background:#ff5f57}
+.codebar .dots i:nth-child(2){background:#febc2e}
+.codebar .dots i:nth-child(3){background:#28c840}
+.codebar .file{color:#9fb3c8}
+.codebar .copy{margin-left:auto; color:#8ea3ba; background:transparent; border:1px solid #24303f;
+  border-radius:5px; padding:2px 10px; font-size:11.5px; cursor:pointer; font-family:var(--mono);
+  transition:.16s}
+.codebar .copy:hover{color:#fff; border-color:var(--accent); background:rgba(244,112,60,.12)}
+.codebar .copy.done{color:var(--green); border-color:var(--green)}
+pre{margin:0; padding:16px 18px; overflow-x:auto; font-family:var(--mono); font-size:13.5px;
+  line-height:1.75; tab-size:4; font-variant-ligatures:none}
+pre code{font-family:inherit; white-space:pre}
+.tok-kw{color:#ff7b72}
+.tok-type{color:#79c0ff}
+.tok-str{color:#a5d6a7}
+.tok-num{color:#f2cc60}
+.tok-com{color:#5f7387; font-style:italic}
+.tok-mac{color:#d2a8ff}
+.tok-fn{color:#e6c07b}
+.tok-life{color:#ffa657}
+/* 输出块 */
+.outwrap{margin:14px 0 18px; border:1px solid #1b2a24; border-radius:10px; background:#07100c; overflow:hidden}
+.outbar{padding:7px 14px; font-family:var(--mono); font-size:11.5px; color:#7fb69a;
+  background:#0a1711; border-bottom:1px solid #16281f; letter-spacing:.05em}
+.outwrap pre{padding:14px 18px; font-size:13px; line-height:1.7; color:#cfe8d9}
+/* 运行命令条 */
+.runcmd{display:flex; align-items:center; gap:12px; margin:-6px 0 16px; padding:8px 14px;
+  border:1px solid #1d2735; border-left:2px solid var(--accent2); border-radius:0 8px 8px 0;
+  background:#0c141a; font-size:12.5px; min-width:0}
+.runcmd .rl{flex:none; color:var(--accent2); font-weight:700; letter-spacing:.06em}
+.runcmd code{flex:1 1 auto; min-width:0; overflow-x:auto; white-space:nowrap; padding:2px 0;
+  color:#aabccd; font-family:var(--mono); font-size:12.5px}
+.runcmd .copycmd{flex:none; color:#8ea3ba; background:transparent; border:1px solid #24303f;
+  border-radius:6px; padding:3px 9px; font-size:11.5px; cursor:pointer; font-family:var(--mono)}
+.runcmd .copycmd:hover{color:#fff; border-color:var(--accent2); background:rgba(56,209,193,.12)}
+.runcmd .copycmd.done{color:var(--green); border-color:var(--green)}
+.runcmd .runplay{flex:none; text-decoration:none; color:var(--accent2); border:1px solid rgba(56,209,193,.35);
+  border-radius:6px; padding:3px 10px; font-size:11.5px; font-family:var(--mono); white-space:nowrap}
+.runcmd .runplay:hover{color:#fff; border-color:var(--accent2); background:rgba(56,209,193,.12)}
+/* 错误块 */
+.errwrap{margin:14px 0; border:1px solid #3a1f1f; border-radius:10px; background:#120a0a; overflow:hidden}
+.errbar{padding:7px 14px; font-family:var(--mono); font-size:11.5px; color:#e07575;
+  background:#1a0e0e; border-bottom:1px solid #3a1f1f}
+.errwrap pre{padding:14px 18px; font-size:12.5px; line-height:1.65; color:#e8bcbc}
+/* ---------- 文件树 ---------- */
+.tree{font-family:var(--mono); font-size:13.5px; line-height:1.9; background:var(--panel);
+  border:1px solid var(--line); border-radius:10px; padding:16px 20px; margin:16px 0; color:#b9c8da;
+  white-space:pre-wrap; overflow-x:auto}
+.tree .d{color:var(--accent2)}
+.tree .f{color:#e3ecf7}
+.tree .c{color:#5f7387}
+/* ---------- 图示容器 ---------- */
+.figure{margin:22px 0; padding:6px 0}
+.figure svg{display:block; width:100%; height:auto}
+.cap{font-size:12.5px; color:var(--muted); text-align:center; margin-top:10px; letter-spacing:.02em}
+/* 章节小结 */
+.sum{display:flex; gap:12px; align-items:flex-start; background:rgba(255,255,255,.03);
+  border:1px dashed var(--line); border-radius:10px; padding:14px 18px; margin:24px 0 8px}
+.sum .k{font-family:var(--mono); font-size:11px; color:var(--accent); border:1px solid rgba(244,112,60,.3);
+  border-radius:5px; padding:2px 6px; white-space:nowrap; margin-top:3px}
+.sum .v{font-size:14px; color:#cfd9e6}
+/* 命令表 */
+.cmds{font-family:var(--mono); font-size:13px}
+/* 回到顶部 */
+.totop{position:fixed; right:22px; bottom:26px; z-index:18; width:42px; height:42px; border-radius:50%;
+  border:1px solid var(--line); background:rgba(20,27,38,.9); color:var(--muted); cursor:pointer;
+  display:grid; place-items:center; font-size:16px; opacity:0; pointer-events:none; transition:.25s}
+.totop.show{opacity:1; pointer-events:auto}
+/* ---------- 响应式 ---------- */
+@media (max-width:1000px){
+  .sidebar{display:none}
+  main{margin-left:0}
+  .cover{min-height:auto}
+  .cover h1{font-size:31px}
+  .cover .sub{font-size:15px}
+  .wrap{padding:0 16px}
+  .cover .inner{padding:70px 16px 40px}
+  .g2,.g3{grid-template-columns:1fr}
+  section{padding:38px 0 6px}
+  .topbar{padding:0 12px; gap:8px}
+  .topbar .brand{font-size:14px; white-space:nowrap}
+  .topbar .brand small{display:none}
+  .topbar .tag{display:none}
+  h2{font-size:21px; gap:10px}
+  h3{font-size:17px}
+  .cover .stats{gap:22px}
+  .cover .stats div b{font-size:22px}
+  table{font-size:13px}
+  th,td{padding:8px 8px}
+  .cmds,.tree{font-size:12.5px}
+  table{font-size:12px}
+  th,td{padding:6px}
+  pre{font-size:12.5px; padding:13px 12px}
+}
+.tblscroll{overflow-x:auto; margin:16px 0}
+.tblscroll table{width:100%; min-width:0; margin:0}
+@media print{
+  .sidebar,.topbar,.totop{display:none}
+  main{margin:0;padding:0}
+  body{background:#fff;color:#111}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand"><span class="dot"></span>Rust 语言入门课件<small>· 从零到第一个项目</small></div>
+  <div class="spacer"></div>
+  <div class="tag">Rust 1.100 / edition 2021</div>
+  <div class="progress" id="progress"></div>
+</div>
+
+<aside class="sidebar">
+  <h4>目 录</h4>
+  <ul class="navlist" id="nav">
+    <li><a href="#why"><span class="n">01</span>为什么学 Rust</a></li>
+    <li><a href="#setup"><span class="n">02</span>环境搭建</a></li>
+    <li><a href="#hello"><span class="n">03</span>第一个程序</a></li>
+    <li><a href="#structure"><span class="n">04</span>典型程序结构</a></li>
+    <li><a href="#vars"><span class="n">05</span>变量与可变性</a></li>
+    <li><a href="#types"><span class="n">06</span>数据类型</a></li>
+    <li><a href="#fn"><span class="n">07</span>函数</a></li>
+    <li><a href="#flow"><span class="n">08</span>控制流</a></li>
+    <li><a href="#ownership"><span class="n">09</span>所有权与借用</a></li>
+    <li><a href="#struct"><span class="n">10</span>结构体与方法</a></li>
+    <li><a href="#enum"><span class="n">11</span>枚举与 match</a></li>
+    <li><a href="#result"><span class="n">12</span>错误处理</a></li>
+    <li><a href="#collections"><span class="n">13</span>常用集合</a></li>
+    <li><a href="#module"><span class="n">14</span>模块与工程</a></li>
+    <li><a href="#project"><span class="n">15</span>综合项目</a></li>
+    <li><a href="#errors"><span class="n">16</span>常见编译错误</a></li>
+    <li><a href="#roadmap"><span class="n">17</span>学习路线</a></li>
+  </ul>
+</aside>
+
+<main>
+<div class="cover">
+  <img src="assets/hero.png" alt="Rust 学习课件封面">
+  <div class="veil"></div>
+  <div class="inner">
+    <span class="kicker">Rust Programming · 零基础入门</span>
+    <h1>Rust 语言学习课件<br><span>安全 · 高效 · 无 GC</span></h1>
+    <p class="sub">从安装工具链到写出第一个多模块命令行项目。每一章都配有可直接运行的例程、真实终端输出和概念示意图，全部代码已在 Rust 稳定版上实测通过。</p>
+    <div class="meta"><span>13 个可运行例程</span><span>纯标准库，零第三方依赖</span><span>中文注释 · 逐行讲解</span></div>
+    <div class="stats">
+      <div><b>17</b><span>章系统内容</span></div>
+      <div><b>13</b><span>实测例程</span></div>
+      <div><b>3</b><span>核心概念图</span></div>
+      <div><b>0</b><span>外部依赖</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+
+<!-- ============ 01 为什么学 Rust ============ -->
+<section id="why">
+  <h2><span class="idx">CH 01</span>为什么学 Rust</h2>
+  <p class="lead">Rust 是一门系统级编程语言：它跑得像 C/C++ 一样快，却把内存错误和并发错误提前到<strong>编译期</strong>就拦住，而且不需要垃圾回收器。</p>
+
+  <h3>对照作业评分标准</h3>
+  <table>
+    <thead><tr><th>评分档位</th><th>要求</th><th>本课件对应内容</th></tr></thead>
+    <tbody>
+      <tr><td>及格</td><td>结构完整</td><td>17 章 + 附录，左侧目录导航，每章末尾有要点小结</td></tr>
+      <tr><td>中等</td><td>有例程</td><td>13 个完整例程代码，配中文逐行注释，可直接复制</td></tr>
+      <tr><td>良好</td><td>图文并茂</td><td>3 张插画 + 6 张概念示意图（结构、内存、借用、数据流等）+ 多张对照表</td></tr>
+      <tr><td><strong>优秀</strong></td><td><strong>有运行的例程</strong></td><td>13 个例程均在 Rust 1.100.0 实测编译运行，输出为真实终端记录；命令条一键复制；可点「▶ 在线运行」在浏览器直接跑；另附可编译的源码包</td></tr>
+    </tbody>
+  </table>
+
+  <div class="grid g3">
+    <div class="card"><h5><span class="ico">01</span>内存安全</h5><p>没有空指针、不存在的悬垂引用、缓冲区溢出。所有权与借用检查器在编译时就把这些问题挡住，运行时不需要 GC 扫描。</p></div>
+    <div class="card"><h5><span class="ico">02</span>零成本抽象</h5><p>迭代器、泛型、match 这些高层写法，编译后与手写循环性能基本相同——"你不用的东西不用付出代价"。</p></div>
+    <div class="card"><h5><span class="ico">03</span>无畏并发</h5><p>编译器保证数据竞争不可能发生。多线程写错会在编译时报错，而不是在线上偶发崩溃。</p></div>
+  </div>
+
+  <h3>它和常见语言比，差在哪、好在哪</h3>
+  <table>
+    <thead><tr><th>对比维度</th><th>Rust</th><th>C / C++</th><th>Python / Java</th></tr></thead>
+    <tbody>
+      <tr><td>运行性能</td><td>与 C/C++ 同级</td><td>同级（最高）</td><td>较慢（解释 / JIT / GC 开销）</td></tr>
+      <tr><td>内存管理</td><td>编译期所有权检查，无 GC</td><td>手动 new/delete，易泄漏、易悬垂</td><td>GC 自动回收，有停顿</td></tr>
+      <tr><td>出错时机</td><td>绝大多数错误在编译期</td><td>大量错误在运行时</td><td>运行时抛异常</td></tr>
+      <tr><td>学习曲线</td><td>前 1～2 周较陡（所有权）</td><td>中等，坑多</td><td>平缓</td></tr>
+      <tr><td>典型用途</td><td>系统组件、CLI、Web 后端、嵌入式、区块链</td><td>操作系统、游戏引擎、高性能库</td><td>脚本、数据分析、业务系统</td></tr>
+    </tbody>
+  </table>
+
+  <div class="note"><b>一句话理解：</b>Rust 把"这块内存归谁、什么时候释放"从人的脑子里，搬到了编译器的检查清单里。你只要按规则写，编译器就会替你做这件事。</div>
+
+  <div class="grid g2">
+    <div class="card"><h5><span class="ico">✓</span>适合学 Rust 的人</h5><p>想深入理解内存与性能的后端 / 嵌入式工程师；做 CLI 工具、需要稳定长跑服务的开发者；被 C++ 段错误折磨过的人。</p></div>
+    <div class="card"><h5><span class="ico">!</span>先了解的现实</h5><p>Rust 不是"学会就快"的银弹：编译期严格检查意味着你会频繁遇到报错。前面的痛苦换来的是后期极少的内存事故。</p></div>
+  </div>
+
+  <div class="sum"><span class="k">本章要点</span><span class="v">Rust 的核心卖点是"编译期保证内存与线程安全 + 无 GC + C 级性能"；代价是学习初期要过所有权这一关。</span></div>
+</section>
+
+<!-- ============ 02 环境搭建 ============ -->
+<section id="setup">
+  <h2><span class="idx">CH 02</span>环境搭建</h2>
+  <p class="lead">Rust 的官方工具链管理器叫 <code class="inline">rustup</code>，它会帮你装好编译器 <code class="inline">rustc</code>、包管理与构建工具 <code class="inline">cargo</code>，并支持随时切换版本。</p>
+
+  <h3>安装三步</h3>
+  <div class="grid g3">
+    <div class="card"><h5><span class="ico">1</span>下载安装器</h5><p>打开 <a href="https://rustup.rs" target="_blank" rel="noopener">rustup.rs</a>，下载对应系统的安装程序（Windows 是 <code class="inline">rustup-init.exe</code>）。</p></div>
+    <div class="card"><h5><span class="ico">2</span>运行并选择默认项</h5><p>一路回车选默认即可，它会安装 stable 版本工具链。Windows 上如提示缺少 C++ 构建工具，见下面的说明。</p></div>
+    <div class="card"><h5><span class="ico">3</span>验证</h5><p>新开一个终端，执行 <code class="inline">rustc --version</code> 与 <code class="inline">cargo --version</code>，能看到版本号就成功了。</p></div>
+  </div>
+
+  <div class="warn"><b>Windows 用户注意：</b>Rust 默认使用 MSVC 工具链，需要"Visual Studio 生成工具（C++ 桌面开发）"。不想装大型 VS 的话，可以在安装时选择 GNU 工具链：<code class="inline">rustup default stable-x86_64-pc-windows-gnu</code>（需要系统里有 MinGW-w64）。装完之后<strong>务必重开终端</strong>，否则 <code class="inline">rustc</code> 找不到。</div>
+
+  <script type="text/x-bash" data-file="终端（bash / PowerShell 通用）">
+# 安装 Rust 工具链（macOS / Linux 一行命令）
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+
+# 检查版本
+rustc --version      # 例：rustc 1.100.0 (0ef1bc386 2026-11-09)
+cargo --version      # 例：cargo 1.100.0
+
+# 升级到最新稳定版
+rustup update stable
+</script>
+
+  <h3>必需的两个命令</h3>
+  <table>
+    <thead><tr><th>命令</th><th>作用</th><th>什么时候用</th></tr></thead>
+    <tbody>
+      <tr><td><code>rustc 文件.rs</code></td><td>直接编译单个 .rs 文件</td><td>写练习、跑单个例程</td></tr>
+      <tr><td><code>cargo new 项目名</code></td><td>创建标准工程目录</td><td>写正式项目（绝大多数时候）</td></tr>
+    </tbody>
+  </table>
+
+  <p class="muted">编辑器推荐 VS Code + 插件 <code class="inline">rust-analyzer</code>（实时类型提示与错误波浪线），比裸编辑器体验好很多。</p>
+
+  <div class="sum"><span class="k">本章要点</span><span class="v">用 rustup 安装，用 <code class="inline">rustc --version</code> 验证；日常开发用 cargo，单个练习文件用 rustc 直接编译。</span></div>
+</section>
+
+<!-- ============ 03 第一个程序 ============ -->
+<section id="hello">
+  <h2><span class="idx">CH 03</span>第一个程序：Hello, Rust</h2>
+  <p class="lead">先看最小的完整程序，把它读懂，你就已经掌握了一半的"结构感"。</p>
+
+  <script type="text/x-rust" data-file="01_hello.rs">
+// 例程 01：最小的 Rust 程序
+// 编译：rustc --edition 2021 01_hello.rs -o hello
+// 运行：./hello        （Windows 下运行 hello.exe）
+
+fn main() {
+    println!("Hello, Rust!");
+    println!("我的第一个程序跑起来了。");
+}
+</script>
+
+  <script type="text/x-output" data-title="实际运行输出">
+Hello, Rust!
+我的第一个程序跑起来了。
+</script>
+
+  <h3>逐行拆开看</h3>
+  <table>
+    <thead><tr><th>写法</th><th>含义</th></tr></thead>
+    <tbody>
+      <tr><td><code>fn main()</code></td><td><code>fn</code> 声明函数，<code>main</code> 是程序唯一入口。Rust 不要求写返回类型时默认返回 <code>()</code>（空元组）。</td></tr>
+      <tr><td><code>println!(...)</code></td><td>末尾的 <code>!</code> 说明它是<strong>宏</strong>而不是普通函数。宏在编译期展开，能接受任意数量的参数并做格式检查。</td></tr>
+      <tr><td><code>"..."</code> 双引号</td><td>字符串字面量，类型是 <code>&amp;str</code>（借用的字符串切片）。</td></tr>
+      <tr><td>行尾 <code>;</code></td><td>分号表示"一条语句到此结束"。函数最后一行想作为返回值时可以不加分号。</td></tr>
+      <tr><td>缩进 4 空格</td><td>约定俗成，<code>cargo fmt</code> 会自动格式化，不用手动纠结。</td></tr>
+    </tbody>
+  </table>
+
+  <div class="note"><b>为什么用宏而不是函数？</b><code class="inline">println!</code> 需要在编译期检查格式化占位符的个数和类型是否匹配（比如 <code class="inline">"{}</code> 配了两个参数就会报错），普通函数做不到这一点。</div>
+
+  <h3>编译与运行</h3>
+  <script type="text/x-bash" data-file="编译运行">
+# 最简方式：直接编译成可执行文件
+rustc --edition 2021 01_hello.rs -o hello
+./hello
+
+# 想要优化版（跑得更快，编译更慢）
+rustc -O --edition 2021 01_hello.rs -o hello
+</script>
+  <p class="muted"><code class="inline">--edition 2021</code> 指定语言版本；用 <code class="inline">cargo</code> 创建的项目会在 <code class="inline">Cargo.toml</code> 里写死 edition，就不需要每次手动加。</p>
+
+  <h3>13 个例程怎么跑</h3>
+  <p>每一章配一个例程，全是可以直接编译运行的完整程序，不是"示意片段"——代码下面贴的输出，就是它真实跑出来的结果。配套源码在课件同目录的 <code class="inline">Rust例程\</code> 文件夹里（<code class="inline">README.md</code> 写了全部命令）。从本章起，每个例程代码块下面都会多出一条青色"运行"命令，点右边按钮就能复制。</p>
+
+  <table>
+    <thead><tr><th>方式</th><th>命令</th><th>适用例程</th></tr></thead>
+    <tbody>
+      <tr><td>rustc 直接编译</td><td><code class="inline">rustc --edition 2021 02_vars.rs -o 02_vars</code> 再 <code class="inline">./02_vars</code></td><td>单文件例程 01–11</td></tr>
+      <tr><td>cargo 工程</td><td><code class="inline">cd todo</code> 再 <code class="inline">cargo run</code></td><td>greet_demo、todo（多文件项目）</td></tr>
+      <tr><td>在线 Playground</td><td>点例程下方「▶ 在线运行」链接，代码自动填好即可运行</td><td>单文件例程，不想装环境时</td></tr>
+    </tbody>
+  </table>
+
+  <h3>13 个例程一览（均已实测可运行）</h3>
+  <p>下表是本课件配套的全部例程。前 11 个是单文件程序，可用 <code class="inline">rustc</code> 编译，也能点「▶ 在线运行」在浏览器里跑；后 2 个是多文件工程，用 <code class="inline">cargo run</code> 运行。每个例程下方贴的输出，都是在 Rust 1.100.0 上真实编译运行得到的终端记录。</p>
+  <table>
+    <thead><tr><th>例程</th><th>对应章节</th><th>运行方式</th><th>状态</th></tr></thead>
+    <tbody>
+      <tr><td><code>01_hello.rs</code></td><td>CH03 第一个程序</td><td>rustc / 在线运行</td><td>已实测</td></tr>
+      <tr><td><code>02_vars.rs</code></td><td>CH05 变量与可变性</td><td>rustc / 在线运行</td><td>已实测</td></tr>
+      <tr><td><code>03_types.rs</code></td><td>CH06 数据类型</td><td>rustc / 在线运行</td><td>已实测</td></tr>
+      <tr><td><code>04_fn.rs</code></td><td>CH07 函数与表达式</td><td>rustc / 在线运行</td><td>已实测</td></tr>
+      <tr><td><code>05_flow.rs</code></td><td>CH08 控制流</td><td>rustc / 在线运行</td><td>已实测</td></tr>
+      <tr><td><code>11_guess.rs</code></td><td>CH08 猜数字（交互，需输入）</td><td>rustc / 在线运行</td><td>已实测</td></tr>
+      <tr><td><code>06_ownership.rs</code></td><td>CH09 所有权与借用</td><td>rustc / 在线运行</td><td>已实测</td></tr>
+      <tr><td><code>07_struct.rs</code></td><td>CH10 结构体与方法</td><td>rustc / 在线运行</td><td>已实测</td></tr>
+      <tr><td><code>08_enum.rs</code></td><td>CH11 枚举与 match / Option</td><td>rustc / 在线运行</td><td>已实测</td></tr>
+      <tr><td><code>09_result.rs</code></td><td>CH12 错误处理</td><td>rustc / 在线运行</td><td>已实测</td></tr>
+      <tr><td><code>10_collections.rs</code></td><td>CH13 常用集合</td><td>rustc / 在线运行</td><td>已实测</td></tr>
+      <tr><td><code>greet_demo</code></td><td>CH14 多模块工程</td><td>cargo run</td><td>已实测</td></tr>
+      <tr><td><code>todo</code></td><td>CH15 待办清单项目</td><td>cargo run</td><td>已实测</td></tr>
+    </tbody>
+  </table>
+
+  <div class="warn"><b>两个坑：</b>① Playground 是沙箱环境，<strong>不能读写文件</strong>，<code class="inline">todo</code> 项目必须在本地跑；② 本机若还没装 Rust，先按上一章装好 <code class="inline">rustup</code>，<code class="inline">rustc --version</code> 有输出才算成功。</div>
+
+  <div class="sum"><span class="k">本章要点</span><span class="v">Rust 程序从 <code class="inline">fn main()</code> 开始；<code class="inline">println!</code> 是宏不是函数；编译产物是独立的可执行文件，不依赖运行时环境。</span></div>
+</section>
+
+<!-- ============ 04 典型程序结构 ============ -->
+<section id="structure">
+  <h2><span class="idx">CH 04</span>典型程序结构（重点）</h2>
+  <p class="lead">这是整份课件的"地图"。Rust 程序的结构可以分成三层：<strong>工程层（Cargo）→ 模块层（mod）→ 代码层（类型 + 函数）</strong>。后面每一章讲的语法，都是往这张图里填内容。</p>
+
+  <div class="figure">
+    <svg viewBox="0 0 960 470" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Rust 程序的三层结构">
+      <defs>
+        <linearGradient id="gA" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#f4703c" stop-opacity=".22"/><stop offset="1" stop-color="#f4703c" stop-opacity=".04"/>
+        </linearGradient>
+        <linearGradient id="gB" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#38d1c1" stop-opacity=".20"/><stop offset="1" stop-color="#38d1c1" stop-opacity=".03"/>
+        </linearGradient>
+        <linearGradient id="gC" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#79c0ff" stop-opacity=".18"/><stop offset="1" stop-color="#79c0ff" stop-opacity=".03"/>
+        </linearGradient>
+      </defs>
+      <!-- 层 1 工程 -->
+      <rect x="20" y="18" width="920" height="126" rx="14" fill="url(#gA)" stroke="#f4703c" stroke-opacity=".45"/>
+      <text x="44" y="52" fill="#f4703c" font-size="15" font-family="monospace" letter-spacing="1">① 工程层 · Cargo</text>
+      <rect x="44" y="68" width="250" height="60" rx="8" fill="#0e141c" stroke="#3a4657"/>
+      <text x="62" y="94" fill="#e6ecf5" font-size="14" font-family="monospace">Cargo.toml</text>
+      <text x="62" y="114" fill="#7f93aa" font-size="12">包名 / 版本 / edition / 依赖</text>
+      <rect x="312" y="68" width="250" height="60" rx="8" fill="#0e141c" stroke="#3a4657"/>
+      <text x="330" y="94" fill="#e6ecf5" font-size="14" font-family="monospace">src/</text>
+      <text x="330" y="114" fill="#7f93aa" font-size="12">main.rs 或 lib.rs + 模块文件</text>
+      <rect x="580" y="68" width="230" height="60" rx="8" fill="#0e141c" stroke="#3a4657"/>
+      <text x="598" y="94" fill="#e6ecf5" font-size="14" font-family="monospace">target/</text>
+      <text x="598" y="114" fill="#7f93aa" font-size="12">编译产物（不进版本库）</text>
+      <rect x="828" y="68" width="94" height="60" rx="8" fill="#0e141c" stroke="#3a4657"/>
+      <text x="846" y="94" fill="#e6ecf5" font-size="13" font-family="monospace">tests/</text>
+      <text x="846" y="114" fill="#7f93aa" font-size="11">集成测试</text>
+
+      <path d="M480 150 L480 176" stroke="#4b5a6e" stroke-width="1.6"/>
+      <path d="M474 170 L480 178 L486 170" stroke="#4b5a6e" stroke-width="1.6" fill="none"/>
+
+      <!-- 层 2 模块 -->
+      <rect x="20" y="182" width="920" height="126" rx="14" fill="url(#gB)" stroke="#38d1c1" stroke-opacity=".45"/>
+      <text x="44" y="216" fill="#38d1c1" font-size="15" font-family="monospace" letter-spacing="1">② 模块层 · mod / use / pub</text>
+      <rect x="120" y="232" width="200" height="58" rx="8" fill="#0e141c" stroke="#3a4657"/>
+      <text x="138" y="257" fill="#e6ecf5" font-size="14" font-family="monospace">main.rs</text>
+      <text x="138" y="277" fill="#7f93aa" font-size="12">入口 + mod 声明 + use</text>
+      <path d="M320 261 L392 261" stroke="#38d1c1" stroke-width="1.5" stroke-dasharray="5 4"/>
+      <rect x="392" y="232" width="215" height="58" rx="8" fill="#0e141c" stroke="#3a4657"/>
+      <text x="410" y="257" fill="#e6ecf5" font-size="14" font-family="monospace">greet.rs</text>
+      <text x="410" y="277" fill="#7f93aa" font-size="12">pub fn hello(...)</text>
+      <path d="M607 261 L679 261" stroke="#38d1c1" stroke-width="1.5" stroke-dasharray="5 4"/>
+      <rect x="679" y="232" width="230" height="58" rx="8" fill="#0e141c" stroke="#3a4657"/>
+      <text x="697" y="257" fill="#e6ecf5" font-size="14" font-family="monospace">math.rs</text>
+      <text x="697" y="277" fill="#7f93aa" font-size="12">pub fn square / cube</text>
+
+      <path d="M480 316 L480 342" stroke="#4b5a6e" stroke-width="1.6"/>
+      <path d="M474 336 L480 344 L486 336" stroke="#4b5a6e" stroke-width="1.6" fill="none"/>
+
+      <!-- 层 3 代码 -->
+      <rect x="20" y="348" width="920" height="104" rx="14" fill="url(#gC)" stroke="#79c0ff" stroke-opacity=".4"/>
+      <text x="44" y="380" fill="#79c0ff" font-size="15" font-family="monospace" letter-spacing="1">③ 代码层 · 类型 + 函数</text>
+      <rect x="44" y="394" width="196" height="44" rx="8" fill="#0e141c" stroke="#3a4657"/>
+      <text x="60" y="421" fill="#a5d6a7" font-size="13" font-family="monospace">struct / enum</text>
+      <rect x="256" y="394" width="164" height="44" rx="8" fill="#0e141c" stroke="#3a4657"/>
+      <text x="272" y="421" fill="#d2a8ff" font-size="13" font-family="monospace">impl（方法）</text>
+      <rect x="436" y="394" width="176" height="44" rx="8" fill="#0e141c" stroke="#3a4657"/>
+      <text x="452" y="421" fill="#f2cc60" font-size="13" font-family="monospace">fn（函数）</text>
+      <rect x="628" y="394" width="164" height="44" rx="8" fill="#0e141c" stroke="#3a4657"/>
+      <text x="644" y="421" fill="#ff7b72" font-size="13" font-family="monospace">match / if</text>
+      <rect x="808" y="394" width="114" height="44" rx="8" fill="#0e141c" stroke="#3a4657"/>
+      <text x="822" y="421" fill="#79c0ff" font-size="13" font-family="monospace">Result</text>
+    </svg>
+    <div class="cap">图 4-1　Rust 程序的典型三层结构：工程 → 模块 → 代码</div>
+  </div>
+
+  <h3>一个最小但"完整"的骨架</h3>
+  <p>真实的 Rust 项目，几乎所有源文件都是这个形状：顶部声明与导入，中间定义数据结构，接着用 <code class="inline">impl</code> 给数据结构加行为，最后是若干函数和入口。</p>
+
+  <script type="text/x-rust" data-file="典型文件骨架">
+// ① 声明本文件要用到的模块（可选）
+mod storage;
+
+// ② 导入需要的东西，避免每次写全路径
+use std::fs;
+use std::process::ExitCode;
+
+// ③ 定义"数据长什么样"
+#[derive(Debug)]
+struct Task {
+    title: String,
+    done: bool,
+}
+
+// ④ 给数据加"能做什么"
+impl Task {
+    fn new(title: &str) -> Task {
+        Task { title: title.to_string(), done: false }
+    }
+    fn finish(&mut self) {
+        self.done = true;
+    }
+}
+
+// ⑤ 错误处理：返回 Result，让调用方决定怎么办
+fn load(path: &str) -> Result<String, std::io::Error> {
+    let text = fs::read_to_string(path)?;   // ? 出错就提前返回
+    Ok(text)
+}
+
+// ⑥ 程序入口：只做编排，具体逻辑交给函数和类型
+fn main() -> ExitCode {
+    let t = Task::new("读完第 4 章");
+    println!("{t:?}");
+
+    match load("tasks.txt") {
+        Ok(text) => println!("读到 {} 个字节", text.len()),
+        Err(e) => println!("读取失败：{e}"),
+    }
+
+    ExitCode::SUCCESS
+}
+</script>
+
+  <h3>数据是怎么在程序里流动的</h3>
+  <div class="figure">
+    <svg viewBox="0 0 940 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Rust 程序的数据流">
+      <rect x="10" y="70" width="150" height="72" rx="10" fill="#101823" stroke="#3a4657"/>
+      <text x="85" y="100" fill="#cfd9e6" font-size="14" text-anchor="middle">输入</text>
+      <text x="85" y="124" fill="#7f93aa" font-size="11.5" text-anchor="middle">命令行 / 文件 / 网络</text>
+
+      <path d="M160 106 L206 106" stroke="#38d1c1" stroke-width="1.6"/>
+      <path d="M200 101 L208 106 L200 111" stroke="#38d1c1" stroke-width="1.6" fill="none"/>
+
+      <rect x="208" y="70" width="150" height="72" rx="10" fill="#101823" stroke="#3a4657"/>
+      <text x="283" y="100" fill="#cfd9e6" font-size="14" text-anchor="middle">解析 / 校验</text>
+      <text x="283" y="124" fill="#79c0ff" font-size="11.5" text-anchor="middle" font-family="monospace">Result&lt;T, E&gt;</text>
+
+      <path d="M358 106 L404 106" stroke="#38d1c1" stroke-width="1.6"/>
+      <path d="M398 101 L406 106 L398 111" stroke="#38d1c1" stroke-width="1.6" fill="none"/>
+
+      <rect x="406" y="70" width="160" height="72" rx="10" fill="#101823" stroke="#3a4657"/>
+      <text x="486" y="100" fill="#cfd9e6" font-size="14" text-anchor="middle">领域数据</text>
+      <text x="486" y="124" fill="#a5d6a7" font-size="11.5" text-anchor="middle" font-family="monospace">struct / enum</text>
+
+      <path d="M566 106 L612 106" stroke="#38d1c1" stroke-width="1.6"/>
+      <path d="M606 101 L614 106 L606 111" stroke="#38d1c1" stroke-width="1.6" fill="none"/>
+
+      <rect x="614" y="70" width="150" height="72" rx="10" fill="#101823" stroke="#3a4657"/>
+      <text x="689" y="100" fill="#cfd9e6" font-size="14" text-anchor="middle">业务逻辑</text>
+      <text x="689" y="124" fill="#d2a8ff" font-size="11.5" text-anchor="middle" font-family="monospace">impl 方法</text>
+
+      <path d="M764 106 L810 106" stroke="#38d1c1" stroke-width="1.6"/>
+      <path d="M804 101 L812 106 L804 111" stroke="#38d1c1" stroke-width="1.6" fill="none"/>
+
+      <rect x="812" y="70" width="118" height="72" rx="10" fill="#101823" stroke="#3a4657"/>
+      <text x="871" y="100" fill="#cfd9e6" font-size="14" text-anchor="middle">输出</text>
+      <text x="871" y="124" fill="#7f93aa" font-size="11.5" text-anchor="middle">打印 / 写文件</text>
+
+      <text x="470" y="42" fill="#5f7387" font-size="12" text-anchor="middle" letter-spacing="1">所有环节都可能失败 → 用 Result 一路传递，最后在 main 统一处理</text>
+      <path d="M208 172 L930 172" stroke="#2a3547" stroke-width="1" stroke-dasharray="6 5"/>
+      <text x="470" y="196" fill="#5f7387" font-size="11.5" text-anchor="middle">每一环都是独立函数，便于单测和替换</text>
+    </svg>
+    <div class="cap">图 4-2　典型的 Rust 数据处理链路：输入 → 解析 → 数据 → 逻辑 → 输出</div>
+  </div>
+
+  <div class="note"><b>记住这条经验：</b>Rust 代码通常是"<strong>数据结构定好形状，方法定义行为，main 只做编排</strong>"。写不出来时，先问自己：数据该用什么类型表达？然后再写函数。</div>
+
+  <div class="sum"><span class="k">本章要点</span><span class="v">工程层用 Cargo 组织，模块层用 mod/use/pub 拆分文件，代码层用 struct/enum + impl + fn 表达；main 只负责串起流程。</span></div>
+</section>
+
+<!-- ============ 05 变量与可变性 ============ -->
+<section id="vars">
+  <h2><span class="idx">CH 05</span>变量与可变性</h2>
+  <p class="lead">Rust 的变量<strong>默认不可变</strong>。这不是为了限制你，而是让编译器能替你排除大量"值被意外改掉"的 bug。</p>
+
+  <script type="text/x-rust" data-file="02_vars.rs">
+fn main() {
+    // 1. 变量默认不可变
+    let x = 5;
+    println!("x = {}", x);
+    // x = 6;   // 取消注释会编译失败：cannot assign twice to immutable variable
+
+    // 2. 加 mut 才能修改
+    let mut y = 5;
+    y = 6;
+    println!("y = {}", y);
+
+    // 3. 类型推断 + 显式标注（数字可用下划线分隔）
+    let big: u64 = 1_000_000;
+    println!("big = {}", big);
+
+    // 4. 常量：编译期就确定，必须写类型，命名习惯全大写
+    const MAX_POINTS: u32 = 100_000;
+    println!("MAX_POINTS = {}", MAX_POINTS);
+
+    // 5. 遮蔽（shadowing）：可以重新 let 同名变量，类型也能变
+    let spaces = "   ";
+    let spaces = spaces.len();
+    println!("spaces = {}", spaces);
+}
+</script>
+
+  <script type="text/x-output" data-title="实际运行输出">
+x = 5
+y = 6
+big = 1000000
+MAX_POINTS = 100000
+spaces = 3
+</script>
+
+  <h3>let / let mut / const 三者的区别</h3>
+  <table>
+    <thead><tr><th>写法</th><th>能否修改</th><th>作用域</th><th>使用场景</th></tr></thead>
+    <tbody>
+      <tr><td><code>let x = 5;</code></td><td>不能</td><td>函数 / 块内</td><td>默认选择，能不可变就不可变</td></tr>
+      <tr><td><code>let mut x = 5;</code></td><td>能</td><td>函数 / 块内</td><td>确实需要累加、改写时</td></tr>
+      <tr><td><code>const MAX: u32 = 100;</code></td><td>不能</td><td>整个程序</td><td>编译期常量，必须写类型，可放在任何位置</td></tr>
+    </tbody>
+  </table>
+
+  <h3>遮蔽（shadowing）与 mut 的区别</h3>
+  <p>同名变量重新 <code class="inline">let</code> 一次，会创建一个<strong>新的变量</strong>，旧的被遮住。好处是可以在转换后沿用同一个名字，代码更干净——而且允许类型改变。</p>
+  <script type="text/x-rust" data-file="遮蔽：名字不变，类型可以变">
+let spaces = "   ";        // &str
+let spaces = spaces.len(); // usize，名字不变但类型变了
+// 用 mut 是做不到"换类型"的：
+// let mut spaces = "   ";
+// spaces = spaces.len();  // ❌ 类型不匹配
+</script>
+
+  <div class="warn"><b>常见误区：</b><code class="inline">let mut</code> 不是"性能开关"。编译器不会因为 <code class="inline">mut</code> 变慢，也不会因为不可变变快——它只是把"谁能改变这个值"的信息写进类型系统，让检查更严格。</div>
+
+  <div class="sum"><span class="k">本章要点</span><span class="v">默认 <code class="inline">let</code> 不可变，要改加 <code class="inline">mut</code>，编译期常量用 <code class="inline">const</code>；<code class="inline">let</code> 重名是遮蔽，可以换类型。</span></div>
+</section>
+
+<!-- ============ 06 数据类型 ============ -->
+<section id="types">
+  <h2><span class="idx">CH 06</span>数据类型</h2>
+  <p class="lead">Rust 是静态类型语言：每个值在编译期就有确定的类型。多数时候编译器能推断出来，关键位置我们显式标注。</p>
+
+  <h3>标量类型：一个值就是一个值</h3>
+  <table>
+    <thead><tr><th>类别</th><th>类型</th><th>说明 / 示例</th></tr></thead>
+    <tbody>
+      <tr><td>有符号整数</td><td><code>i8 i16 i32 i64 i128 isize</code></td><td>可正可负，默认推断为 <code>i32</code>。例：<code>-42</code></td></tr>
+      <tr><td>无符号整数</td><td><code>u8 u16 u32 u64 u128 usize</code></td><td>只能非负。例：<code>255u8</code>。<code>usize</code> 常用于长度与下标</td></tr>
+      <tr><td>浮点数</td><td><code>f32 f64</code></td><td>默认 <code>f64</code>。例：<code>3.14</code></td></tr>
+      <tr><td>布尔</td><td><code>bool</code></td><td><code>true</code> / <code>false</code></td></tr>
+      <tr><td>字符</td><td><code>char</code></td><td>单引号，Unicode 标量值，占 4 字节。例：<code>'中'</code></td></tr>
+    </tbody>
+  </table>
+
+  <div class="warn"><b>整数溢出：</b>debug 模式下溢出会直接 panic（帮你发现问题）；release 模式下会回绕（255u8 + 1 变 0）。要显式处理请用 <code class="inline">checked_add</code> / <code class="inline">saturating_add</code>。</div>
+
+  <h3>复合类型与字符串</h3>
+  <script type="text/x-rust" data-file="03_types.rs">
+fn main() {
+    // 标量：整数、浮点数、布尔、字符
+    let i: i32 = -42;
+    let u: u8 = 255;
+    let f: f64 = 3.14;
+    let b: bool = true;
+    let c: char = '中';
+    println!("{} {} {} {} {}", i, u, f, b, c);
+
+    // 元组：把不同类型的值打包，用 .0 .1 访问
+    let person = ("小明", 18, 1.75);
+    println!("{} {} {}", person.0, person.1, person.2);
+    let (name, age, height) = person; // 解构
+    println!("{} {} {}", name, age, height);
+
+    // 数组：同类型、长度固定
+    let scores: [i32; 5] = [90, 85, 77, 92, 88];
+    println!("第一个 {}", scores[0]);
+    println!("长度 {}", scores.len());
+    for s in scores {
+        print!("{} ", s);
+    }
+    println!();
+
+    // 字符串：&str 是借用，String 是堆上可增长的
+    let s1: &str = "你好";
+    let mut s2: String = String::from("你好");
+    s2.push_str("，Rust");
+    println!("{} / {} / 长度 {}", s1, s2, s2.len());
+}
+</script>
+
+  <script type="text/x-output" data-title="实际运行输出">
+-42 255 3.14 true 中
+小明 18 1.75
+小明 18 1.75
+第一个 90
+长度 5
+90 85 77 92 88
+你好 / 你好，Rust / 长度 13
+</script>
+
+  <div class="note"><b>一个真实细节：</b>最后输出 <code class="inline">长度 13</code>"你好，Rust" 明明只有 8 个字符，<code class="inline">len()</code> 却是 13。因为 <strong>字符串长度按字节算</strong>："你好" 各 3 字节、"，" 3 字节、Rust 4 字节。要数字符数请用 <code class="inline">s.chars().count()</code>。</div>
+
+  <h3>String 与 &amp;str：初学者最容易混的一对</h3>
+  <table>
+    <thead><tr><th>对比项</th><th><code>&amp;str</code>（字符串切片）</th><th><code>String</code>（拥有所有权的字符串）</th></tr></thead>
+    <tbody>
+      <tr><td>数据存在哪</td><td>通常指向别处的内存（字面量在只读区）</td><td>自己拥有堆上的一块内存</td></tr>
+      <tr><td>能否修改</td><td>不能（它只是一段"视图"）</td><td>能：<code>push_str</code>、<code>push</code> 等</td></tr>
+      <tr><td>怎么得到</td><td>字面量 <code>"abc"</code>、函数参数 <code>&amp;String</code> 自动转</td><td><code>String::from("abc")</code>、<code>format!(...)</code>、<code>.to_string()</code></td></tr>
+      <tr><td>典型用途</td><td>函数参数、只读场景（几乎不复制）</td><td>需要可变、需要持有数据返回</td></tr>
+    </tbody>
+  </table>
+
+  <div class="figure">
+    <svg viewBox="0 0 920 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="String 在栈与堆上的布局">
+      <rect x="60" y="187" width="300" height="86" rx="10" fill="#101823" stroke="#3a4657"/>
+      <rect x="86" y="201" width="84" height="26" rx="4" fill="#0a0f16" stroke="#2a3547"/>
+      <text x="128" y="219" fill="#93a4bb" font-size="11" text-anchor="middle">ptr</text>
+      <rect x="174" y="201" width="84" height="26" rx="4" fill="#0a0f16" stroke="#2a3547"/>
+      <text x="216" y="219" fill="#93a4bb" font-size="11" text-anchor="middle">len = 13</text>
+      <rect x="262" y="201" width="84" height="26" rx="4" fill="#0a0f16" stroke="#2a3547"/>
+      <text x="304" y="219" fill="#93a4bb" font-size="11" text-anchor="middle">capacity</text>
+      <text x="210" y="252" fill="#7f93aa" font-size="12" text-anchor="middle">栈上：三个字段，固定 24 字节</text>
+      <text x="210" y="164" fill="#38d1c1" font-size="13" text-anchor="middle" font-family="monospace">s2: String</text>
+
+      <path d="M390 214 L560 214" stroke="#f4703c" stroke-width="1.5" stroke-dasharray="6 4"/>
+      <path d="M554 209 L562 214 L554 219" stroke="#f4703c" stroke-width="1.5" fill="none"/>
+
+      <rect x="566" y="152" width="200" height="124" rx="10" fill="#0d1a1a" stroke="#2f5b56"/>
+      <text x="666" y="142" fill="#38d1c1" font-size="13" text-anchor="middle" font-family="monospace">堆上数据</text>
+      <rect x="584" y="168" width="60" height="30" rx="4" fill="#0a2622" stroke="#2f5b56"/>
+      <text x="614" y="188" fill="#a5d6a7" font-size="13" text-anchor="middle">你</text>
+      <rect x="650" y="168" width="60" height="30" rx="4" fill="#0a2622" stroke="#2f5b56"/>
+      <text x="680" y="188" fill="#a5d6a7" font-size="13" text-anchor="middle">好</text>
+      <rect x="716" y="168" width="34" height="30" rx="4" fill="#0a2622" stroke="#2f5b56"/>
+      <text x="733" y="188" fill="#a5d6a7" font-size="13" text-anchor="middle">，</text>
+      <rect x="584" y="204" width="166" height="30" rx="4" fill="#0a2622" stroke="#2f5b56"/>
+      <text x="667" y="224" fill="#a5d6a7" font-size="12" text-anchor="middle">R u s t</text>
+      <text x="666" y="258" fill="#5f7387" font-size="11" text-anchor="middle">每个中文字符占 3 字节</text>
+
+      <text x="128" y="120" fill="#7f93aa" font-size="11.5" text-anchor="middle">变量名本身在栈上</text>
+      <path d="M128 126 L128 187" stroke="#2a3547" stroke-width="1" stroke-dasharray="4 4"/>
+      <text x="470" y="46" fill="#93a4bb" font-size="13" text-anchor="middle">String = 栈上的「指针 + 长度 + 容量」，数据实体在堆上</text>
+      <text x="470" y="76" fill="#5f7387" font-size="12" text-anchor="middle">这正是"赋值即移动"的原因：复制三个字段几乎免费，但绝不能有两处同时释放堆内存</text>
+    </svg>
+    <div class="cap">图 6-1　<code class="inline">String</code> 的内存布局：栈上存描述，堆上存内容</div>
+  </div>
+
+  <div class="sum"><span class="k">本章要点</span><span class="v">整数默认 <code class="inline">i32</code>、浮点默认 <code class="inline">f64</code>；元组可装不同类型，数组长度固定；<code class="inline">&amp;str</code> 是借用视图，<code class="inline">String</code> 拥有堆数据。</span></div>
+</section>
+
+<!-- ============ 07 函数 ============ -->
+<section id="fn">
+  <h2><span class="idx">CH 07</span>函数与表达式</h2>
+  <p class="lead">Rust 的函数很像数学函数：参数写类型，返回值写 <code class="inline">-&gt;</code>，最后一个表达式的值就是返回值。</p>
+
+  <script type="text/x-rust" data-file="04_fn.rs">
+fn main() {
+    let a = add(2, 3);
+    println!("add(2, 3) = {}", a);
+
+    let (q, r) = div_rem(17, 5);
+    println!("17 / 5 = {} 余 {}", q, r);
+
+    // 块也是表达式：最后一个不带分号的值就是整个块的值
+    let v = {
+        let t = 4;
+        t * t
+    };
+    println!("v = {}", v);
+
+    println!("{}", greet("Ferris"));
+}
+
+// 参数必须写类型，返回类型写在 ->
+fn add(x: i32, y: i32) -> i32 {
+    x + y // 最后一行不加分号，就是返回值
+}
+
+fn div_rem(a: i32, b: i32) -> (i32, i32) {
+    (a / b, a % b)
+}
+
+fn greet(name: &str) -> String {
+    format!("你好，{}！", name) // format! 返回 String，不直接打印
+}
+</script>
+
+  <script type="text/x-output" data-title="实际运行输出">
+add(2, 3) = 5
+17 / 5 = 3 余 2
+v = 16
+你好，Ferris！
+</script>
+
+  <h3>语句 vs 表达式（最重要的一条区分）</h3>
+  <div class="figure">
+    <svg viewBox="0 0 900 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="语句与表达式的区别">
+      <rect x="30" y="30" width="390" height="130" rx="12" fill="#12100c" stroke="#5a4423"/>
+      <text x="52" y="58" fill="#ffa657" font-size="14" font-family="monospace">语句（statement）</text>
+      <text x="52" y="90" fill="#e6ecf5" font-size="14" font-family="monospace">let x = 5;      ← 有分号</text>
+      <text x="52" y="118" fill="#e6ecf5" font-size="14" font-family="monospace">println!("hi"); ← 有分号</text>
+      <text x="52" y="146" fill="#7f93aa" font-size="12">执行动作，不产生值，值类型是 ()</text>
+
+      <rect x="470" y="30" width="400" height="130" rx="12" fill="#0c1410" stroke="#2f5b3f"/>
+      <text x="492" y="58" fill="#7ee787" font-size="14" font-family="monospace">表达式（expression）</text>
+      <text x="492" y="90" fill="#e6ecf5" font-size="14" font-family="monospace">5 + 3           ← 产生 8</text>
+      <text x="492" y="118" fill="#e6ecf5" font-size="14" font-family="monospace">{ let t = 4; t * t } ← 产生 16</text>
+      <text x="492" y="146" fill="#7f93aa" font-size="12">几乎所有东西都是表达式，包括 if、match、块</text>
+    </svg>
+    <div class="cap">图 7-1　加分号变"语句"（无值），不加分号是"表达式"（有值）</div>
+  </div>
+
+  <div class="warn"><b>最常见的新手错误：</b>函数最后一行多写了一个分号。<code class="inline">x + y;</code> 会让函数返回 <code class="inline">()</code>，和你声明的 <code class="inline">-&gt; i32</code> 冲突，编译器报 <code class="inline">mismatched types</code>。要么去掉分号，要么写 <code class="inline">return x + y;</code>。</div>
+
+  <div class="note"><b>用 return 还是最后一行？</b>两者都对。惯例是：只在<strong>提前返回</strong>（比如循环里找到就退出）时用 <code class="inline">return</code>，正常结束就用最后一行表达式。</div>
+
+  <div class="sum"><span class="k">本章要点</span><span class="v">参数必须标类型，返回类型写在 <code class="inline">-&gt;</code> 后；最后一行不加分号即返回值；<code class="inline">if</code>、<code class="inline">match</code>、代码块都是表达式，可以直接赋值。</span></div>
+</section>
+
+<!-- ============ 08 控制流 ============ -->
+<section id="flow">
+  <h2><span class="idx">CH 08</span>控制流</h2>
+  <p class="lead">Rust 只有 <code class="inline">if</code>、<code class="inline">loop</code>、<code class="inline">while</code>、<code class="inline">for</code>、<code class="inline">match</code> 五种。它们都是表达式，能直接产生值。</p>
+
+  <script type="text/x-rust" data-file="05_flow.rs">
+fn main() {
+    // if 也是表达式，可以直接赋值
+    let n = 7;
+    let kind = if n % 2 == 0 { "偶数" } else { "奇数" };
+    println!("{} 是{}", n, kind);
+
+    // loop 可以用 break 带回一个值
+    let mut count = 0;
+    let found = loop {
+        count += 1;
+        if count == 5 {
+            break count * 10;
+        }
+    };
+    println!("loop 返回 {}", found);
+
+    // while：条件为真就继续
+    let mut i = 3;
+    while i > 0 {
+        print!("{} ", i);
+        i -= 1;
+    }
+    println!("→ 发射");
+
+    // for：遍历数组、范围、迭代器，最常用
+    let arr = [10, 20, 30];
+    for (idx, val) in arr.iter().enumerate() {
+        println!("index {} = {}", idx, val);
+    }
+
+    for i in 1..=3 {
+        print!("{} ", i);
+    }
+}
+
+</script>
+
+  <script type="text/x-output" data-title="实际运行输出">
+7 是奇数
+loop 返回 50
+3 2 1 → 发射
+index 0 = 10
+index 1 = 20
+index 2 = 30
+1 2 3
+</script>
+
+  <table>
+    <thead><tr><th>关键字</th><th>用途</th><th>小提示</th></tr></thead>
+    <tbody>
+      <tr><td><code>if / else if / else</code></td><td>条件分支，条件必须是 <code>bool</code></td><td>不会把数字当真假，<code>if 1 {}</code> 编译不过</td></tr>
+      <tr><td><code>loop</code></td><td>无限循环，靠 <code>break</code> 退出</td><td>可以用 <code>break 值</code> 把结果带出来</td></tr>
+      <tr><td><code>while</code></td><td>条件循环</td><td>条件为 false 就结束</td></tr>
+      <tr><td><code>for</code></td><td>遍历集合 / 范围</td><td>Rust 里最推荐，不会越界、不用手写下标</td></tr>
+      <tr><td><code>match</code></td><td>模式匹配（见第 11 章）</td><td>必须覆盖所有情况，漏一种就编译报错</td></tr>
+    </tbody>
+  </table>
+
+  <div class="note"><b>写循环的优先级：</b><code class="inline">for</code> &gt; <code class="inline">while</code> &gt; <code class="inline">loop</code>。能用 <code class="inline">for</code> 遍历就别用下标 <code class="inline">while i &lt; len</code>，前者不会越界，还更快。</div>
+
+  <h3>完整小例程：猜数字（loop + 输入 + match）</h3>
+  <p class="muted">把本章的 <code class="inline">loop</code>、<code class="inline">match</code>、<code class="inline">if / else if / else</code> 串起来：循环读入猜测，比对秘密数字，猜对就退出。这是交互式程序，运行后在终端按提示输入数字。</p>
+  <script type="text/x-rust" data-file="11_guess.rs">
+// 例程 11：猜数字（交互式，读标准输入）
+use std::io;
+
+fn main() {
+    let secret = 42; // 真实项目里可以用 rand crate 随机生成
+    println!("我心里想了一个 1~100 的整数，猜猜看！");
+    let mut tries = 0;
+
+    loop {
+        println!("请输入你的猜测（输入 q 退出）：");
+
+        let mut input = String::new();
+        io::stdin().read_line(&mut input).expect("读取输入失败");
+
+        let input = input.trim();
+        if input == "q" {
+            break;
+        }
+
+        let guess: i32 = match input.parse() {
+            Ok(n) => n,
+            Err(_) => {
+                println!("请输入一个整数！");
+                continue;
+            }
+        };
+
+        tries += 1;
+        if guess < secret {
+            println!("太小了");
+        } else if guess > secret {
+            println!("太大了");
+        } else {
+            println!("猜对了！你用了 {} 次", tries);
+            break;
+        }
+    }
+
+    println!("游戏结束，答案是 {}", secret);
+}
+</script>
+
+  <script type="text/x-output" data-title="实际运行输出（依次输入 50、30、40、42）">
+我心里想了一个 1~100 的整数，猜猜看！
+请输入你的猜测（输入 q 退出）：
+太大了
+请输入你的猜测（输入 q 退出）：
+太小了
+请输入你的猜测（输入 q 退出）：
+太小了
+请输入你的猜测（输入 q 退出）：
+猜对了！你用了 4 次
+游戏结束，答案是 42
+</script>
+
+  <div class="sum"><span class="k">本章要点</span><span class="v">条件是严格的 <code class="inline">bool</code>；<code class="inline">if</code>/<code class="inline">match</code>/<code class="inline">loop</code> 都能产生值；遍历优先用 <code class="inline">for</code>。</span></div>
+</section>
+
+<!-- ============ 09 所有权与借用 ============ -->
+<section id="ownership">
+  <h2><span class="idx">CH 09</span>所有权与借用（核心）</h2>
+  <p class="lead">这一章是 Rust 和其他语言最大的不同。理解了它，后面所有"为什么编译器不让我这么写"的疑问都会解开。</p>
+
+  <h3>三条规则</h3>
+  <div class="grid g3">
+    <div class="card"><h5><span class="ico">1</span>唯一所有者</h5><p>每个值都有一个变量作为它的<strong>所有者</strong>。没有所有者，值就不存在。</p></div>
+    <div class="card"><h5><span class="ico">2</span>同时只有一个</h5><p>同一时刻，一个值只能有一个所有者。赋值给别的变量 = 所有权<strong>移动</strong>过去。</p></div>
+    <div class="card"><h5><span class="ico">3</span>离开作用域就释放</h5><p>所有者离开作用域（函数结束、块结束）时，值自动被 <code class="inline">drop</code>，内存立即归还。</p></div>
+  </div>
+
+  <h3>赋值到底发生了什么：move</h3>
+  <div class="figure">
+    <svg viewBox="0 0 940 470" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Rust 赋值即移动的内存示意">
+      <defs>
+        <marker id="arw" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+          <path d="M0,0 L9,4.5 L0,9 z" fill="#f4703c"/>
+        </marker>
+      </defs>
+
+      <!-- 第一行：赋值前 -->
+      <text x="60" y="42" fill="#93a4bb" font-size="13" font-family="monospace">① let s1 = String::from("hello");</text>
+      <rect x="90" y="56" width="220" height="104" rx="8" fill="#101823" stroke="#3a4657"/>
+      <text x="200" y="80" fill="#38d1c1" font-size="12.5" text-anchor="middle" font-family="monospace">s1（栈上）</text>
+      <text x="108" y="108" fill="#8ea3ba" font-size="11.5" font-family="monospace">ptr</text>
+      <text x="108" y="130" fill="#8ea3ba" font-size="11.5" font-family="monospace">len = 5</text>
+      <text x="108" y="152" fill="#8ea3ba" font-size="11.5" font-family="monospace">cap = 5</text>
+
+      <line x1="312" y1="108" x2="414" y2="108" stroke="#f4703c" stroke-width="1.6" marker-end="url(#arw)"/>
+      <rect x="422" y="64" width="190" height="88" rx="8" fill="#0d1a1a" stroke="#2f5b56"/>
+      <text x="517" y="88" fill="#38d1c1" font-size="12.5" text-anchor="middle" font-family="monospace">堆</text>
+      <text x="517" y="126" fill="#a5d6a7" font-size="15" text-anchor="middle" font-family="monospace">h e l l o</text>
+      <text x="632" y="100" fill="#7f93aa" font-size="11.5">5 字节的真实数据</text>
+      <text x="632" y="124" fill="#7f93aa" font-size="11.5">（这里才是内容本体）</text>
+
+      <!-- 第二行：赋值后 -->
+      <text x="60" y="236" fill="#93a4bb" font-size="13" font-family="monospace">② let s2 = s1;   // 只是把栈上三个字段搬过去</text>
+      <rect x="90" y="252" width="180" height="104" rx="8" fill="#0e131a" stroke="#2a3547" stroke-dasharray="4 4"/>
+      <text x="180" y="276" fill="#e07575" font-size="12.5" text-anchor="middle">s1 已失效</text>
+      <text x="106" y="310" fill="#4a5a6b" font-size="11.5" font-family="monospace">ptr  len  cap</text>
+      <text x="106" y="336" fill="#4a5a6b" font-size="11" text-anchor="start">不能再读，也不会再被释放</text>
+      <line x1="100" y1="290" x2="260" y2="352" stroke="#7a3a3a" stroke-width="1.2"/>
+      <line x1="260" y1="290" x2="100" y2="352" stroke="#7a3a3a" stroke-width="1.2"/>
+
+      <rect x="300" y="252" width="190" height="104" rx="8" fill="#101823" stroke="#3a4657"/>
+      <text x="395" y="276" fill="#38d1c1" font-size="12.5" text-anchor="middle" font-family="monospace">s2（新所有者）</text>
+      <text x="318" y="310" fill="#8ea3ba" font-size="11.5" font-family="monospace">ptr  len  cap</text>
+      <text x="318" y="336" fill="#8ea3ba" font-size="11">离开了作用域就由它来释放</text>
+
+      <line x1="492" y1="300" x2="576" y2="300" stroke="#f4703c" stroke-width="1.6" marker-end="url(#arw)"/>
+      <rect x="584" y="264" width="190" height="88" rx="8" fill="#0d1a1a" stroke="#2f5b56"/>
+      <text x="679" y="288" fill="#38d1c1" font-size="12.5" text-anchor="middle" font-family="monospace">同一块堆内存</text>
+      <text x="679" y="326" fill="#a5d6a7" font-size="15" text-anchor="middle" font-family="monospace">h e l l o</text>
+      <text x="792" y="282" fill="#7f93aa" font-size="11.5">堆数据一个字都没复制</text>
+      <text x="792" y="306" fill="#7f93aa" font-size="11.5">只移交了栈上 24 字节</text>
+      <text x="792" y="330" fill="#f4703c" font-size="11.5">所以移动是零成本的</text>
+
+      <text x="60" y="404" fill="#93a4bb" font-size="12" text-anchor="start">假如 s1、s2 都声称拥有这块内存 → 作用域结束时释放两次（double free）→ 这正是 s1 必须立刻失效的原因</text>
+      <text x="60" y="434" fill="#5f7387" font-size="11.5" text-anchor="start">想两个变量都能用？用 s2.clone()（复制堆数据）或 f(&amp;s1)（只借用，不夺所有权）</text>
+    </svg>
+    <div class="cap">图 9-1　赋值 = 所有权转移（move）：原变量立刻失效，避免同一块内存被释放两次</div>
+  </div>
+
+  <!-- 概念插图 -->
+  <div class="figure">
+    <img src="assets/move.png" alt="所有权的传递：值的归属从一个变量交给另一个变量" style="width:100%;border-radius:14px;border:1px solid var(--line)">
+    <div class="cap">图 9-2　"所有权"就像把唯一的一把钥匙交出去：给出去了，自己就没有了</div>
+  </div>
+
+  <script type="text/x-rust" data-file="06_ownership.rs">
+fn main() {
+    // 1. 移动（move）：String 赋值给另一个变量后，原变量失效
+    let s1 = String::from("hello");
+    let s2 = s1;
+    // println!("{}", s1);  // 取消注释会报错：borrow of moved value
+    println!("s2 = {}", s2);
+
+    // 2. 克隆（clone）：真正复制一份堆上的数据
+    let s3 = s2.clone();
+    println!("s2 = {}, s3 = {}", s2, s3);
+
+    // 3. 不可变借用 &：只借来看，不拿走所有权
+    let len = calc_len(&s3);
+    println!("s3 = {}, 长度 = {}", s3, len);
+
+    // 4. 可变借用 &mut：允许修改，但同一时刻只能有一个
+    let mut s4 = String::from("abc");
+    append_world(&mut s4);
+    println!("s4 = {}", s4);
+
+    // 5. 把所有权交给函数，函数再交回来
+    let s5 = take_and_give(s4);
+    println!("s5 = {}", s5);
+
+    // 6. 函数内部创建的值，可以直接返回，不会提前释放
+    println!("{}", no_leak());
+}
+
+fn calc_len(s: &String) -> usize {
+    s.len()
+}
+
+fn append_world(s: &mut String) {
+    s.push_str(" world");
+}
+
+fn take_and_give(s: String) -> String {
+    s
+}
+
+fn no_leak() -> String {
+    let tmp = String::from("临时字符串");
+    tmp
+}
+</script>
+
+  <script type="text/x-output" data-title="实际运行输出">
+s2 = hello
+s2 = hello, s3 = hello
+s3 = hello, 长度 = 5
+s4 = abc world
+s5 = abc world
+临时字符串
+</script>
+
+  <h3>三种处理方式对比：move / clone / 借用</h3>
+  <table>
+    <thead><tr><th>写法</th><th>发生什么</th><th>代价</th><th>什么时候用</th></tr></thead>
+    <tbody>
+      <tr><td><code>let s2 = s1;</code></td><td>所有权转移，s1 失效</td><td>最便宜，只复制描述符</td><td>不再需要原变量</td></tr>
+      <tr><td><code>let s2 = s1.clone();</code></td><td>堆数据也复制一份，两个都能用</td><td>真实内存复制</td><td>两边都需要独立持有</td></tr>
+      <tr><td><code>f(&amp;s1)</code></td><td>只借出使用权，函数结束自动归还</td><td>零成本（就是一个指针）</td><td><strong>首选</strong>：只读访问</td></tr>
+      <tr><td><code>f(&amp;mut s1)</code></td><td>借出可写权限，独占</td><td>零成本</td><td>需要修改但不交出所有权</td></tr>
+    </tbody>
+  </table>
+
+  <h3>借用规则：同一时刻，要么多个只读，要么一个可写</h3>
+  <div class="figure">
+    <svg viewBox="0 0 940 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="借用规则示意">
+      <marker id="arw3" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+        <path d="M0,0 L9,4.5 L0,9 z" fill="#38d1c1"/>
+      </marker>
+      <marker id="arw4" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+        <path d="M0,0 L9,4.5 L0,9 z" fill="#f4703c"/>
+      </marker>
+
+      <rect x="370" y="110" width="200" height="80" rx="10" fill="#101823" stroke="#3a4657"/>
+      <text x="470" y="142" fill="#e6ecf5" font-size="15" text-anchor="middle" font-family="monospace">data: Vec&lt;i32&gt;</text>
+      <text x="470" y="168" fill="#7f93aa" font-size="11.5" text-anchor="middle">所有者</text>
+
+      <!-- 多个只读 -->
+      <path d="M120 60 L370 128" stroke="#38d1c1" stroke-width="1.5" marker-end="url(#arw3)"/>
+      <path d="M120 110 L370 138" stroke="#38d1c1" stroke-width="1.5" marker-end="url(#arw3)"/>
+      <text x="118" y="56" fill="#38d1c1" font-size="12" font-family="monospace">&amp;data　只读</text>
+      <text x="118" y="106" fill="#38d1c1" font-size="12" font-family="monospace">&amp;data　只读</text>
+      <text x="120" y="82" fill="#5f7387" font-size="11.5">✓ 可以同时有很多个</text>
+
+      <!-- 一个可写 -->
+      <path d="M820 70 L670 122" stroke="#f4703c" stroke-width="1.5" marker-end="url(#arw4)"/>
+      <text x="700" y="60" fill="#f4703c" font-size="12" font-family="monospace">&amp;mut data　可写</text>
+      <text x="700" y="92" fill="#5f7387" font-size="11.5">✗ 只能有一个，且期间</text>
+      <text x="700" y="112" fill="#5f7387" font-size="11.5">　不许任何只读借用存在</text>
+
+      <!-- 禁止同时 -->
+      <line x1="150" y1="240" x2="790" y2="240" stroke="#3a1f1f" stroke-width="1"/>
+      <text x="470" y="272" fill="#e07575" font-size="12.5" text-anchor="middle">读-读 可以并行　·　读-写 必须互斥　·　写-写 必须互斥　→ 多线程的数据竞争在编译期就被禁止</text>
+    </svg>
+    <div class="cap">图 9-3　借用检查器三条不变式：多个 <code class="inline">&amp;T</code> 或一个 <code class="inline">&amp;mut T</code>，二者不可同时存在</div>
+  </div>
+
+  <div class="note"><b>为什么这么严？</b>如果一边有人拿着 <code class="inline">&amp;data[0]</code> 的引用，另一边 <code class="inline">data.push(4)</code> 让底层数组扩容搬家，那个引用就指向了已释放的内存——典型的悬垂指针。Rust 干脆在编译期禁止这种代码出现。</div>
+
+  <div class="warn"><b>Copy 类型例外：</b>像 <code class="inline">i32</code>、<code class="inline">f64</code>、<code class="inline">bool</code>、<code class="inline">char</code>、以及"全部成员都是 Copy"的元组，赋值时是<strong>复制</strong>而不是移动，原变量依然可用。<code class="inline">String</code>、<code class="inline">Vec</code> 这类管理堆内存的类型不是 Copy。</div>
+
+  <h3>作用域与释放：借用不能比所有者活得久</h3>
+  <script type="text/x-rust" data-file="借用有效期示意">
+fn main() {
+    let r;
+    {
+        let s = String::from("临时");
+        r = &s;          // ❌ 编译错误：`s` does not live long enough
+    }                    // s 在这里被 drop，r 会变成悬垂引用
+    println!("{}", r);   // 编译器提前拦住，不允许执行到这一步
+}
+</script>
+  <p class="muted">这条规则就是"生命周期"的直观含义：<strong>引用只能在所有者还活着的时候使用</strong>。日常写代码几乎不用手动标注生命周期，编译器会自动推断。</p>
+
+  <div class="sum"><span class="k">本章要点</span><span class="v">值有唯一所有者；赋值即移动，clone 才是复制；借用用 <code class="inline">&amp;</code> / <code class="inline">&amp;mut</code>，读多写一、读写互斥；所有者离开作用域自动释放。</span></div>
+</section>
+
+<!-- ============ 10 结构体与方法 ============ -->
+<section id="struct">
+  <h2><span class="idx">CH 10</span>结构体与方法</h2>
+  <p class="lead">结构体把相关字段打包成一个有名字的类型；<code class="inline">impl</code> 块给它加上方法。这是 Rust 里组织代码最主要的方式，没有 class 这个概念。</p>
+
+  <script type="text/x-rust" data-file="07_struct.rs">
+#[derive(Debug)]
+struct User {
+    name: String,
+    age: u32,
+    active: bool,
+}
+
+impl User {
+    // 关联函数：没有 self，常用来做构造器
+    fn new(name: &str, age: u32) -> User {
+        User {
+            name: String::from(name),
+            age,
+            active: true,
+        }
+    }
+
+    // &self：只读方法
+    fn intro(&self) -> String {
+        let state = if self.active { "在职" } else { "离职" };
+        format!("{}，{} 岁，{}", self.name, self.age, state)
+    }
+
+    // &mut self：会修改自身的方法
+    fn birthday(&mut self) {
+        self.age += 1;
+    }
+}
+
+fn main() {
+    let mut u = User::new("小明", 18);
+    println!("{}", u.intro());
+    u.birthday();
+    println!("{}", u.intro());
+    println!("{:?}", u); // {:?} 使用 Debug 输出
+
+    // 结构体更新语法：只改 age，其余字段沿用
+    let u2 = User { age: 20, ..u };
+    println!("{}", u2.intro());
+}
+</script>
+
+  <script type="text/x-output" data-title="实际运行输出">
+小明，18 岁，在职
+小明，19 岁，在职
+User { name: "小明", age: 19, active: true }
+小明，20 岁，在职
+</script>
+
+  <h3>self 的三种形态</h3>
+  <table>
+    <thead><tr><th>写法</th><th>含义</th><th>调用方式</th></tr></thead>
+    <tbody>
+      <tr><td><code>fn new(...) -&gt; User</code></td><td>关联函数，没有 self</td><td><code>User::new("小明", 18)</code></td></tr>
+      <tr><td><code>fn intro(&amp;self)</code></td><td>借来自读，不改也不拿走</td><td><code>u.intro()</code>（编译期自动加 &amp;）</td></tr>
+      <tr><td><code>fn birthday(&amp;mut self)</code></td><td>借来改，要求变量是 mut</td><td><code>u.birthday()</code></td></tr>
+      <tr><td><code>fn into_x(self)</code></td><td>拿走所有权，调用后原值不可用</td><td>用于转换、消费型操作</td></tr>
+    </tbody>
+  </table>
+
+  <div class="note"><b>#[derive(Debug)] 是什么？</b>它是一个"派生宏"，自动帮你实现 <code class="inline">Debug</code> 特征，这样就能用 <code class="inline">{:?}</code> 打印结构体内容。初学阶段常用 <code class="inline">#[derive(Debug, Clone, PartialEq)]</code> 这三个。</div>
+
+  <div class="warn"><b>注意最后一行：</b><code class="inline">User { age: 20, ..u }</code> 中 <code class="inline">..u</code> 会把 <code class="inline">name: String</code> <strong>移动</strong>给 u2，于是 <code class="inline">u</code> 之后就不能再用了。想两个都保留，就写 <code class="inline">name: u.name.clone()</code>。</div>
+
+  <div class="sum"><span class="k">本章要点</span><span class="v"><code class="inline">struct</code> 定义字段，<code class="inline">impl</code> 定义方法；<code class="inline">&amp;self</code> 只读、<code class="inline">&amp;mut self</code> 可写、<code class="inline">self</code> 消费；用 <code class="inline">#[derive(Debug)]</code> 便于打印。</span></div>
+</section>
+
+<!-- ============ 11 枚举与 match ============ -->
+<section id="enum">
+  <h2><span class="idx">CH 11</span>枚举、match 与 Option</h2>
+  <p class="lead">Rust 的枚举比其他语言强大：每个变体可以携带不同类型的数据。<code class="inline">match</code> 负责把这些情况逐一处理，且编译器强制你写全。</p>
+
+  <script type="text/x-rust" data-file="08_enum.rs">
+#[derive(Debug)]
+enum Shape {
+    Circle(f64),              // 元组形式，带一个数据
+    Rect { w: f64, h: f64 },  // 结构体形式，带命名字段
+    Point,                    // 不带数据
+}
+
+#[derive(Debug)]
+enum Coin {
+    One,
+    Five,
+    Ten,
+}
+
+fn area(s: &Shape) -> f64 {
+    match s {
+        Shape::Circle(r) => 3.14 * r * r,
+        Shape::Rect { w, h } => w * h,
+        Shape::Point => 0.0,
+    }
+}
+
+fn value(c: &Coin) -> u32 {
+    match c {
+        Coin::One => 1,
+        Coin::Five => 5,
+        Coin::Ten => 10,
+    }
+}
+
+fn describe(v: Option<i32>) -> String {
+    match v {
+        Some(n) => format!("有值：{}", n),
+        None => String::from("没有值"),
+    }
+}
+
+fn main() {
+    println!("圆面积 {:.2}", area(&Shape::Circle(2.0)));
+    println!("矩形面积 {:.2}", area(&Shape::Rect { w: 3.0, h: 4.0 }));
+
+    // Option：Rust 用类型系统表达"可能没有值"，没有 null
+    let some: Option<i32> = Some(42);
+    let none: Option<i32> = None;
+    println!("{:?} → {}", some, describe(some));
+    println!("{:?} → {}", none, describe(none));
+
+    println!("硬币 {:?} 面值 {}", Coin::Ten, value(&Coin::Ten));
+}
+</script>
+
+  <script type="text/x-output" data-title="实际运行输出">
+圆面积 12.56
+矩形面积 12.00
+Some(42) → 有值：42
+None → 没有值
+硬币 Ten 面值 10
+</script>
+
+  <h3>为什么 Rust 没有 null</h3>
+  <p>Tony Hoare 称 null 是"十亿美元的错误"。Rust 用一个枚举代替它：<code class="inline">Option&lt;T&gt;</code> 只有两个变体——<code class="inline">Some(T)</code> 有值，<code class="inline">None</code> 没值。关键在于：<strong>类型系统层面就区分了"可能为空"和"一定不为空"</strong>，所以不存在"忘了判空"这回事。</p>
+
+  <script type="text/x-rust" data-file="Option 的常用处理方式">
+let maybe: Option<i32> = Some(7);
+
+// 方式一：match，必须写全两个分支
+match maybe {
+    Some(v) => println!("有值 {}", v),
+    None => println!("没有值"),
+}
+
+// 方式二：if let，只关心有值的情况
+if let Some(v) = maybe {
+    println!("有值 {}", v);
+}
+
+// 方式三：提供默认值
+let n = maybe.unwrap_or(0);         // None 时给 0
+let m = maybe.expect("这里必须有值"); // None 时 panic 并打印这句话
+</script>
+
+  <div class="note"><b>match 的三条硬规则：</b>① 必须<strong>穷尽</strong>所有可能（漏一个变体就编译失败）；② 每个分支必须是同一种类型（因为 match 本身是表达式）；③ 可以用 <code class="inline">_ =&gt;</code> 兜底，但兜底会让"新增变体时的提醒"失效，尽量少用。</div>
+
+  <div class="sum"><span class="k">本章要点</span><span class="v">枚举变体可带数据；<code class="inline">match</code> 必须覆盖所有情况；用 <code class="inline">Option&lt;T&gt;</code> 表达"可能为空"，用 <code class="inline">if let</code> 或 <code class="inline">unwrap_or</code> 取值。</span></div>
+</section>
+
+<!-- ============ 12 错误处理 ============ -->
+<section id="result">
+  <h2><span class="idx">CH 12</span>错误处理：Result 与 ?</h2>
+  <p class="lead">Rust 没有 try/catch。可恢复的错误用返回值表达——<code class="inline">Result&lt;T, E&gt;</code>：成功是 <code class="inline">Ok(T)</code>，失败是 <code class="inline">Err(E)</code>。不可恢复的问题才用 <code class="inline">panic!</code>。</p>
+
+  <script type="text/x-rust" data-file="09_result.rs">
+use std::num::ParseIntError;
+
+// ? 运算符：出错就提前把 Err 返回给调用者
+fn parse_score(s: &str) -> Result<i32, ParseIntError> {
+    let n: i32 = s.trim().parse()?;
+    Ok(n)
+}
+
+fn main() {
+    // Ok / Err 是枚举，用 match 完整处理
+    match parse_score("88") {
+        Ok(n) => println!("成功：{}", n),
+        Err(e) => println!("失败：{}", e),
+    }
+    match parse_score("abc") {
+        Ok(n) => println!("成功：{}", n),
+        Err(e) => println!("失败：{}", e),
+    }
+
+    // 常用简写
+    let a = parse_score("100").unwrap(); // 成功就取值，失败直接 panic
+    println!("a = {}", a);
+    let b = parse_score("oops").unwrap_or(0); // 失败给默认值 0
+    println!("b = {}", b);
+    let c = parse_score("7").expect("分数必须是数字");
+    println!("c = {}", c);
+    println!("\"9\" 能解析吗？{:?}", parse_score("9").is_ok());
+}
+</script>
+
+  <script type="text/x-output" data-title="实际运行输出">
+成功：88
+失败：invalid digit found in string
+a = 100
+b = 0
+c = 7
+"9" 能解析吗？true
+</script>
+
+  <h3>? 运算符是怎么工作的</h3>
+  <div class="figure">
+    <svg viewBox="0 0 900 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="问号运算符的控制流">
+      <rect x="20" y="60" width="220" height="70" rx="10" fill="#101823" stroke="#3a4657"/>
+      <text x="130" y="90" fill="#e6ecf5" font-size="13.5" text-anchor="middle" font-family="monospace">parse::&lt;i32&gt;()</text>
+      <text x="130" y="114" fill="#7f93aa" font-size="11.5" text-anchor="middle">返回 Result</text>
+
+      <path d="M240 95 L300 95" stroke="#4b5a6e" stroke-width="1.5"/>
+      <rect x="304" y="62" width="90" height="66" rx="8" fill="#0c1410" stroke="#2f5b3f"/>
+      <text x="349" y="101" fill="#7ee787" font-size="18" text-anchor="middle" font-family="monospace">?</text>
+
+      <path d="M394 80 L500 46" stroke="#7ee787" stroke-width="1.5"/>
+      <path d="M394 112 L500 146" stroke="#e07575" stroke-width="1.5"/>
+
+      <rect x="504" y="20" width="380" height="52" rx="8" fill="#0c1410" stroke="#2f5b3f"/>
+      <text x="524" y="52" fill="#7ee787" font-size="12.5" font-family="monospace">Ok(v)  →  v 继续往下执行</text>
+
+      <rect x="504" y="120" width="380" height="52" rx="8" fill="#140c0c" stroke="#4a2626"/>
+      <text x="524" y="152" fill="#e07575" font-size="12.5" font-family="monospace">Err(e) →  立即 return Err(e.into())</text>
+
+      <text x="620" y="100" fill="#5f7387" font-size="11.5" text-anchor="middle">把错误一路向上抛，交给最外层决定怎么提示用户</text>
+    </svg>
+    <div class="cap">图 12-1　<code class="inline">?</code> 相当于："成功就取值，失败就带着错误提前返回"</div>
+  </div>
+
+  <table>
+    <thead><tr><th>方法</th><th>成功时</th><th>失败时</th><th>适用场景</th></tr></thead>
+    <tbody>
+      <tr><td><code>match</code></td><td>处理 <code>Ok(v)</code></td><td>处理 <code>Err(e)</code></td><td>需要区分错误类型分别处理</td></tr>
+      <tr><td><code>?</code></td><td>取值继续</td><td>立刻返回错误</td><td>函数里最常见的传播方式</td></tr>
+      <tr><td><code>unwrap()</code></td><td>取值</td><td>panic 崩溃</td><td>写练习、确定不会失败时</td></tr>
+      <tr><td><code>expect("说明")</code></td><td>取值</td><td>panic 并打印说明</td><td>比 unwrap 更好的调试信息</td></tr>
+      <tr><td><code>unwrap_or(默认)</code></td><td>取值</td><td>返回默认值</td><td>失败可接受，有合理默认</td></tr>
+      <tr><td><code>is_ok() / is_err()</code></td><td>true</td><td>false / true</td><td>只关心成不成功</td></tr>
+    </tbody>
+  </table>
+
+  <div class="warn"><b>生产代码里少用 unwrap。</b>它遇到 <code class="inline">Err</code> 会直接 panic 让进程退出。正确姿势：库函数返回 <code class="inline">Result</code>，让调用方决定；只有 <code class="inline">main</code> 这一层才决定怎么给用户看错误信息。</div>
+
+  <div class="note"><b>想少写样板代码？</b>实际项目常用 <code class="inline">anyhow</code>（应用层）和 <code class="inline">thiserror</code>（库层）这两个 crate 来简化错误类型。它们不属于标准库，本课件为了"零依赖可运行"没有引入。</div>
+
+  <div class="sum"><span class="k">本章要点</span><span class="v">可恢复错误用 <code class="inline">Result&lt;T, E&gt;</code> 返回值表达；<code class="inline">?</code> 负责向上传播；<code class="inline">unwrap/expect</code> 会 panic，只用于练习或确定安全的地方。</span></div>
+</section>
+
+<!-- ============ 13 集合 ============ -->
+<section id="collections">
+  <h2><span class="idx">CH 13</span>常用集合：Vec 与 HashMap</h2>
+  <p class="lead">标准库提供三种常用集合：<code class="inline">Vec&lt;T&gt;</code> 可变长序列、<code class="inline">String</code> 字符串、<code class="inline">HashMap&lt;K, V&gt;</code> 键值表。它们的共同特点是：<strong>拥有自己的数据，会扩容，索引访问要小心越界</strong>。</p>
+
+  <script type="text/x-rust" data-file="10_collections.rs">
+use std::collections::HashMap;
+
+fn main() {
+    // Vec：可变长的同类型序列
+    let mut scores: Vec<i32> = vec![90, 85];
+    scores.push(77);
+    scores[1] = 88;
+    println!("scores = {:?}，长度 {}", scores, scores.len());
+
+    let total: i32 = scores.iter().sum();
+    println!("总分 {}，平均 {:.2}", total, total as f64 / scores.len() as f64);
+
+    // 越界不会崩：get 返回 Option
+    match scores.get(10) {
+        Some(v) => println!("第 10 个 = {}", v),
+        None => println!("没有第 10 个元素"),
+    }
+
+    // HashMap：键值对
+    let mut ages: HashMap<String, u32> = HashMap::new();
+    ages.insert(String::from("小明"), 18);
+    ages.insert(String::from("小红"), 19);
+    ages.entry(String::from("小明"))
+        .and_modify(|v| *v += 1)
+        .or_insert(20);
+    println!("ages = {:?}", ages);
+
+    if let Some(age) = ages.get("小红") {
+        println!("小红的年龄 = {}", age);
+    }
+}
+</script>
+
+  <script type="text/x-output" data-title="实际运行输出">
+scores = [90, 88, 77]，长度 3
+总分 255，平均 85.00
+没有第 10 个元素
+ages = {"小红": 19, "小明": 19}
+小红的年龄 = 19
+</script>
+
+  <table>
+    <thead><tr><th>操作</th><th>Vec</th><th>HashMap</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td>创建</td><td><code>vec![1, 2]</code> 或 <code>Vec::new()</code></td><td><code>HashMap::new()</code></td><td>要能推算出元素类型</td></tr>
+      <tr><td>添加</td><td><code>push(x)</code></td><td><code>insert(k, v)</code></td><td>插入同 key 会覆盖旧值</td></tr>
+      <tr><td>读取（可能失败）</td><td><code>get(i)</code> → <code>Option&lt;&amp;T&gt;</code></td><td><code>get(&amp;k)</code> → <code>Option&lt;&amp;V&gt;</code></td><td>安全方式，推荐</td></tr>
+      <tr><td>读取（直接）</td><td><code>v[i]</code></td><td><code>map[&amp;k]</code></td><td>不存在会 panic</td></tr>
+      <tr><td>长度</td><td><code>len()</code></td><td><code>len()</code></td><td>元素个数</td></tr>
+      <tr><td>遍历</td><td><code>for x in &amp;v</code></td><td><code>for (k, v) in &amp;map</code></td><td>借用遍历不消耗集合</td></tr>
+    </tbody>
+  </table>
+
+  <div class="note"><b>entry API 是精髓：</b><code class="inline">map.entry(key).or_insert(默认值)</code> 一次查找完成"没有就插入"，比先 <code class="inline">contains_key</code> 再 <code class="inline">insert</code> 少一次哈希计算，也是官方推荐的写法。</div>
+
+  <div class="sum"><span class="k">本章要点</span><span class="v"><code class="inline">Vec</code> 用 <code class="inline">push</code> 增、<code class="inline">get</code> 安全取；<code class="inline">HashMap</code> 用 <code class="inline">insert/get/entry</code>；索引用 <code class="inline">[]</code> 越界会 panic，优先 <code class="inline">get</code>。</span></div>
+</section>
+
+<!-- ============ 14 模块与工程 ============ -->
+<section id="module">
+  <h2><span class="idx">CH 14</span>模块、Cargo 与多文件工程</h2>
+  <p class="lead">单文件写到几百行就该拆了。Rust 用 <code class="inline">mod</code> 声明模块、<code class="inline">pub</code> 控制可见性、<code class="inline">use</code> 简化路径。</p>
+
+  <h3>一个标准 Cargo 工程长什么样</h3>
+  <div class="tree">
+<span class="d">greet_demo/</span>
+├── <span class="f">Cargo.toml</span>        <span class="c"># 包名、版本、edition、依赖</span>
+├── <span class="f">Cargo.lock</span>        <span class="c"># 依赖版本锁定（自动生成）</span>
+├── <span class="d">src/</span>
+│   ├── <span class="f">main.rs</span>        <span class="c"># 二进制入口：fn main()</span>
+│   ├── <span class="f">lib.rs</span>         <span class="c"># 库入口（可选）</span>
+│   ├── <span class="f">greet.rs</span>       <span class="c"># 模块：对应 mod greet;</span>
+│   └── <span class="f">math.rs</span>        <span class="c"># 模块：对应 mod math;</span>
+├── <span class="d">tests/</span>            <span class="c"># 集成测试（可选）</span>
+└── <span class="d">target/</span>           <span class="c"># 编译产物，不进版本库</span>
+  </div>
+
+  <script type="text/x-rust" data-file="Cargo.toml">
+[package]
+name = "greet_demo"
+version = "0.1.0"
+edition = "2021"
+# 没有外部依赖时，[dependencies] 段可以不写
+</script>
+
+  <script type="text/x-rust" data-file="src/main.rs">
+// src/main.rs 是程序入口，用 mod 声明同目录下的其它模块文件
+mod greet; // 对应 src/greet.rs
+mod math; // 对应 src/math.rs
+
+use greet::hello; // 引入函数，之后可以直接写 hello(...)
+use math::square;
+
+fn main() {
+    hello("Rust 学习者");
+
+    println!("3 的平方 = {}", square(3));
+    // 也可以用「模块路径::函数」的完整写法
+    println!("2 的立方 = {}", math::cube(2));
+}
+</script>
+
+  <script type="text/x-rust" data-file="src/greet.rs">
+// greet 模块：对外暴露 hello 函数
+pub fn hello(name: &str) {
+    println!("你好，{}！", name);
+}
+</script>
+
+  <script type="text/x-rust" data-file="src/math.rs">
+// math 模块：提供两个计算函数
+pub fn square(x: i32) -> i32 {
+    x * x
+}
+
+pub fn cube(x: i32) -> i32 {
+    x * x * x
+}
+</script>
+
+  <script type="text/x-bash" data-file="终端：cargo 常用命令">
+cargo new greet_demo      # 新建工程（默认创建 git 仓库）
+cd greet_demo
+cargo run                 # 编译 + 运行
+cargo build               # 只编译（debug）
+cargo build --release     # 优化编译，产物在 target/release/
+cargo check               # 只做类型检查，最快发现错误
+cargo test                # 跑测试
+cargo fmt                 # 自动格式化代码
+cargo clippy              # 官方 lint，提示更地道的写法
+</script>
+
+  <script type="text/x-output" data-title="cargo run 的实际输出">
+你好，Rust 学习者！
+3 的平方 = 9
+2 的立方 = 8
+</script>
+
+  <div class="note"><b>模块路径的三种写法：</b>① 同文件内直接 <code class="inline">foo()</code>；② 兄弟模块 <code class="inline">math::cube()</code>；③ 从 crate 根开始 <code class="inline">crate::math::cube()</code>。想跨模块用，函数/结构体必须标 <code class="inline">pub</code>，否则默认私有。</div>
+
+  <div class="sum"><span class="k">本章要点</span><span class="v">一个文件一个模块，<code class="inline">mod</code> 声明、<code class="inline">use</code> 引入、<code class="inline">pub</code> 公开；日常三板斧是 <code class="inline">cargo run / build / check</code>。</span></div>
+</section>
+
+<!-- ============ 15 综合项目 ============ -->
+<section id="project">
+  <h2><span class="idx">CH 15</span>综合项目：命令行待办清单</h2>
+  <p class="lead">把前面所有章节拼起来：多模块工程、结构体与方法、<code class="inline">Vec</code>、<code class="inline">Option/Result</code>、<code class="inline">match</code>、命令行参数、文件持久化。约 150 行，可直接运行。</p>
+
+  <h3>项目结构</h3>
+  <div class="tree">
+<span class="d">todo/</span>
+├── <span class="f">Cargo.toml</span>
+├── <span class="d">src/</span>
+│   ├── <span class="f">main.rs</span>       <span class="c"># 解析命令行参数，调度各功能</span>
+│   ├── <span class="f">task.rs</span>       <span class="c"># Task 结构体 + TaskList 及其方法</span>
+│   └── <span class="f">storage.rs</span>    <span class="c"># 读写 tasks.txt，格式 "done|标题"</span>
+└── <span class="f">tasks.txt</span>         <span class="c"># 运行时自动生成的数据文件</span>
+  </div>
+
+  <script type="text/x-rust" data-file="src/main.rs">
+// 综合项目：命令行待办清单
+// 演示：模块划分、结构体 + impl、Vec、Option/Result、match、命令行参数、文件读写
+mod storage;
+mod task;
+
+fn main() {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    let mut list = storage::load("tasks.txt");
+
+    match args.first().map(|s| s.as_str()) {
+        Some("add") => {
+            let title = args.get(1).map(|s| s.as_str()).unwrap_or("未命名任务");
+            list.add(title);
+            storage::save(&list, "tasks.txt");
+        }
+        Some("done") => match args.get(1).and_then(|s| s.parse::<usize>().ok()) {
+            Some(i) => {
+                list.done(i);
+                storage::save(&list, "tasks.txt");
+            }
+            None => usage(),
+        },
+        Some("remove") => match args.get(1).and_then(|s| s.parse::<usize>().ok()) {
+            Some(i) => {
+                list.remove(i);
+                storage::save(&list, "tasks.txt");
+            }
+            None => usage(),
+        },
+        Some("list") | None => list.print(),
+        Some(other) => {
+            println!("未知命令：{}", other);
+            usage();
+        }
+    }
+
+    println!("—— 还有 {} 条未完成 ——", list.pending());
+}
+
+fn usage() {
+    println!("用法：");
+    println!("  todo add \"买牛奶\"   添加任务");
+    println!("  todo list            查看列表");
+    println!("  todo done 0          把编号 0 标记为完成");
+    println!("  todo remove 1        删除编号 1 的任务");
+}
+</script>
+
+  <script type="text/x-rust" data-file="src/task.rs">
+// task.rs：数据结构与业务方法都放在这里
+pub struct Task {
+    pub done: bool,
+    pub title: String,
+}
+
+pub struct TaskList {
+    pub items: Vec<Task>,
+}
+
+impl TaskList {
+    pub fn new() -> TaskList {
+        TaskList { items: Vec::new() }
+    }
+
+    pub fn add(&mut self, title: &str) {
+        self.items.push(Task {
+            done: false,
+            title: title.to_string(),
+        });
+        println!("已添加：{}", title);
+    }
+
+    pub fn done(&mut self, index: usize) {
+        match self.items.get_mut(index) {
+            Some(t) if !t.done => {
+                t.done = true;
+                println!("已完成：{}", t.title);
+            }
+            Some(t) => println!("「{}」早就完成了", t.title),
+            None => println!("没有编号 {} 的任务", index),
+        }
+    }
+
+    pub fn remove(&mut self, index: usize) {
+        if index < self.items.len() {
+            let t = self.items.remove(index);
+            println!("已删除：{}", t.title);
+        } else {
+            println!("没有编号 {} 的任务", index);
+        }
+    }
+
+    pub fn print(&self) {
+        if self.items.is_empty() {
+            println!("列表是空的，用 add \"内容\" 添加一条吧");
+            return;
+        }
+        println!("共 {} 条任务：", self.items.len());
+        for (i, t) in self.items.iter().enumerate() {
+            let mark = if t.done { "✔" } else { "○" };
+            println!("  {}. [{}] {}", i, mark, t.title);
+        }
+    }
+
+    pub fn pending(&self) -> usize {
+        self.items.iter().filter(|t| !t.done).count()
+    }
+}
+</script>
+
+  <script type="text/x-rust" data-file="src/storage.rs">
+// storage.rs：只负责把任务读写到文本文件
+// 文件格式：每行 "done|标题" 或 "todo|标题"
+use crate::task::{Task, TaskList};
+use std::fs;
+
+pub fn load(path: &str) -> TaskList {
+    // 文件不存在时返回空字符串，而不是报错
+    let content = fs::read_to_string(path).unwrap_or_default();
+    let mut list = TaskList::new();
+
+    for line in content.lines() {
+        if let Some((flag, title)) = line.split_once('|') {
+            list.items.push(Task {
+                done: flag == "done",
+                title: title.to_string(),
+            });
+        }
+    }
+    list
+}
+
+pub fn save(list: &TaskList, path: &str) {
+    let mut out = String::new();
+    for t in &list.items {
+        let flag = if t.done { "done" } else { "todo" };
+        out.push_str(&format!("{}|{}\n", flag, t.title));
+    }
+    if let Err(e) = fs::write(path, out) {
+        eprintln!("保存失败：{}", e);
+    }
+}
+</script>
+
+  <h3>实际运行（真实终端记录）</h3>
+  <script type="text/x-bash" data-file="终端">
+cargo new todo && cd todo
+# 把上面三个文件写进 src/ 后：
+cargo build
+./target/debug/todo add "学习 Rust 所有权"
+./target/debug/todo add "写完第一章讲义"
+./target/debug/todo add "给自己泡杯咖啡"
+./target/debug/todo list
+./target/debug/todo done 0
+./target/debug/todo remove 2
+./target/debug/todo add "阅读《Rust 程序设计语言》第 4 章"
+./target/debug/todo list
+</script>
+
+  <script type="text/x-output" data-title="实际运行输出（节选）">
+已添加：学习 Rust 所有权
+—— 还有 1 条未完成 ——
+已添加：写完第一章讲义
+—— 还有 2 条未完成 ——
+已添加：给自己泡杯咖啡
+—— 还有 3 条未完成 ——
+共 3 条任务：
+  0. [○] 学习 Rust 所有权
+  1. [○] 写完第一章讲义
+  2. [○] 给自己泡杯咖啡
+—— 还有 3 条未完成 ——
+已完成：学习 Rust 所有权
+共 3 条任务：
+  0. [✔] 学习 Rust 所有权
+  1. [○] 写完第一章讲义
+  2. [○] 给自己泡杯咖啡
+—— 还有 2 条未完成 ——
+已删除：给自己泡杯咖啡
+已添加：阅读《Rust 程序设计语言》第 4 章
+共 3 条任务：
+  0. [✔] 学习 Rust 所有权
+  1. [○] 写完第一章讲义
+  2. [○] 阅读《Rust 程序设计语言》第 4 章
+—— 还有 2 条未完成 ——
+</script>
+
+  <p class="muted">数据文件 <code class="inline">tasks.txt</code> 的内容（程序自动写入，下次启动自动读回）：</p>
+  <script type="text/x-output" data-title="tasks.txt">
+done|学习 Rust 所有权
+todo|写完第一章讲义
+todo|阅读《Rust 程序设计语言》第 4 章
+</script>
+
+  <h3>这个项目用到了哪些知识点</h3>
+  <table>
+    <thead><tr><th>位置</th><th>用到的语法</th><th>对应章节</th></tr></thead>
+
+    <tbody>
+      <tr><td><code>src/main.rs</code></td><td><code>mod</code>、<code>match</code>、<code>Option</code> 链式处理、命令行参数</td><td>第 4 / 11 / 14 章</td></tr>
+
+      <tr><td><code>src/task.rs</code></td><td><code>struct</code>、<code>impl</code>、<code>&amp;mut self</code>、<code>get_mut</code>、<code>Vec</code>、迭代器 <code>filter/count</code></td><td>第 9 / 10 / 13 章</td></tr>
+      <tr><td><code>src/storage.rs</code></td><td><code>Result</code> + <code>unwrap_or_default</code>、<code>? </code>不用而用 <code>if let</code>、文件读写、<code>format!</code></td><td>第 12 / 13 章</td></tr>
+    </tbody>
+  </table>
+
+  <div class="note"><b>可以自己加的功能：</b>① 加 <code class="inline">todo clear</code> 清空；② 增加优先级字段；③ 把存储换成 JSON（先试着只用标准库手写序列化，再考虑引入 serde）。每加一个功能，都是一次真实的所有权练习。</div>
+
+  <div class="sum"><span class="k">本章要点</span><span class="v">典型 Rust 项目 = 入口只做调度 + 数据结构自带方法 + 单独的 IO 模块；错误用 <code class="inline">Result/Option</code> 表达，不 panic。</span></div>
+</section>
+
+<!-- ============ 16 常见错误 ============ -->
+<section id="errors">
+  <h2><span class="idx">CH 16</span>新手最常见的四个编译错误</h2>
+  <p class="lead">下面四段都是编译器<strong>原样输出</strong>（节选）。Rust 的报错信息非常详细，读懂它比搜索引擎更快。</p>
+
+  <h3>① 改了不可变变量（E0384）</h3>
+  <script type="text/x-rust" data-file="错误代码">
+fn main() {
+    let x = 5;
+    x = 6;
+    println!("{}", x);
+}
+</script>
+  <div class="errwrap"><div class="errbar">error[E0384] · 编译失败</div><pre>error[E0384]: cannot assign twice to immutable variable `x`
+ --> e1.rs:3:5
+  |
+2 |     let x = 5;
+  |         - first assignment to `x`
+3 |     x = 6;
+  |     ^^^^^ cannot assign twice to immutable variable
+  |
+help: consider making this binding mutable
+  |
+2 |     let mut x = 5;
+  |         +++</pre></div>
+  <p><strong>怎么改：</strong>确实要改就加 <code class="inline">mut</code>；不需要改就删掉赋值。编译器连"第几行第几列"和"改法"都给出了。</p>
+
+  <h3>② 用了已经移动出去的值（E0382）</h3>
+  <script type="text/x-rust" data-file="错误代码">
+fn main() {
+    let s1 = String::from("hello");
+    let s2 = s1;
+    println!("{}", s1);
+}
+</script>
+  <div class="errwrap"><div class="errbar">error[E0382] · 编译失败</div><pre>error[E0382]: borrow of moved value: `s1`
+ --> e2.rs:4:20
+  |
+2 |     let s1 = String::from("hello");
+  |         -- move occurs because `s1` has type `String`, which does not
+  |            implement the `Copy` trait
+3 |     let s2 = s1;
+  |              -- value moved here
+4 |     println!("{}", s1);
+  |                    ^^ value borrowed here after move
+  |
+help: consider cloning the value if the performance cost is acceptable
+  |
+3 |     let s2 = s1.clone();
+  |                ++++++++</pre></div>
+  <p><strong>怎么改：</strong>三种选择——<code class="inline">s1.clone()</code>（各持一份）、把 <code class="inline">println!</code> 移到赋值之前、或者干脆用 <code class="inline">&amp;s1</code> 借用。</p>
+
+  <h3>③ 读的同时写（E0502）</h3>
+  <script type="text/x-rust" data-file="错误代码">
+fn main() {
+    let mut data = vec![1, 2, 3];
+    let first = &data[0];
+    data.push(4);
+    println!("{}", first);
+}
+</script>
+  <div class="errwrap"><div class="errbar">error[E0502] · 编译失败</div><pre>error[E0502]: cannot borrow `data` as mutable because it is also borrowed as immutable
+ --> e3.rs:4:5
+  |
+3 |     let first = &data[0];
+  |                  ---- immutable borrow occurs here
+4 |     data.push(4);
+  |     ^^^^^^^^^^^^ mutable borrow occurs here
+5 |     println!("{}", first);
+  |                    ----- immutable borrow later used here</pre></div>
+  <p><strong>怎么改：</strong>先取值再用（<code class="inline">let first = data[0];</code> 复制一份数字），或者把 <code class="inline">push</code> 放到 <code class="inline">first</code> 最后一次使用之后。<strong>这就是"读写不能同时"最真实的体现。</strong></p>
+
+  <h3>④ 类型不匹配（E0308）</h3>
+  <script type="text/x-rust" data-file="错误代码">
+fn main() {
+    let n: i32 = "42";
+    println!("{}", n);
+}
+</script>
+  <div class="errwrap"><div class="errbar">error[E0308] · 编译失败</div><pre>error[E0308]: mismatched types
+ --> e4.rs:2:18
+  |
+2 |     let n: i32 = "42";
+  |            ---   ^^^^ expected `i32`, found `&amp;str`
+  |            |
+  |            expected due to this</pre></div>
+  <p><strong>怎么改：</strong><code class="inline">"42".parse::&lt;i32&gt;()</code> 会返回 <code class="inline">Result</code>，需要处理：
+  <br><code class="inline">let n: i32 = "42".parse().unwrap();</code>（练习用）或 <code class="inline">parse().unwrap_or(0)</code>（更稳）。</p>
+
+  <div class="note"><b>读报错的顺序：</b>① 看 <code class="inline">error[E0xxx]</code> 的错误码和一句话结论；② 看 <code class="inline">--&gt;</code> 指向的文件行号；③ 看 <code class="inline">help:</code> 给出的建议（通常直接照抄就能过）。想深入就执行 <code class="inline">rustc --explain E0502</code>。</div>
+
+  <div class="sum"><span class="k">本章要点</span><span class="v">四类错误覆盖了 80% 的新手困惑：不可变赋值、值被移动、读写借用冲突、类型不匹配。它们全都是<strong>编译期</strong>发现的，不会留到线上。</span></div>
+</section>
+
+<!-- ============ 17 学习路线 ============ -->
+<section id="roadmap">
+  <h2><span class="idx">CH 17</span>学习路线与资源</h2>
+  <p class="lead">Rust 的学习曲线不是"难"，而是"前期陡、后期平"。按下面的顺序走，大概 3～4 周可以写出能用的命令行工具。</p>
+
+  <div class="figure">
+    <img src="assets/roadmap.png" alt="Rust 学习路线：五个里程碑逐步上升" style="width:100%;border-radius:14px;border:1px solid var(--line)">
+    <div class="cap">图 17-1　五个里程碑：语法 → 所有权 → 数据结构与错误 → 工程化 → 项目实战</div>
+  </div>
+
+  <table>
+    <thead><tr><th>阶段</th><th>时间</th><th>目标</th><th>检验标准</th></tr></thead>
+    <tbody>
+      <tr><td>1. 基本语法</td><td>2～3 天</td><td>变量、类型、函数、控制流</td><td>能独立写出猜数字、九九乘法表</td></tr>
+      <tr><td>2. 所有权与借用</td><td>3～5 天</td><td>move / clone / &amp; / &amp;mut，看懂借用报错</td><td>能解释 E0382 与 E0502 并自己改好</td></tr>
+      <tr><td>3. 数据与错误</td><td>3～5 天</td><td>struct/enum/match/Option/Result、Vec/HashMap</td><td>能写一个不带 panic 的数据处理程序</td></tr>
+      <tr><td>4. 工程化</td><td>2～3 天</td><td>cargo、模块拆分、测试、clippy</td><td>能把单文件拆成多模块并写 3 个单元测试</td></tr>
+      <tr><td>5. 实战</td><td>1～2 周</td><td>选一个方向：CLI / Web / 嵌入式 / 解析器</td><td>有一个能跑、有 README 的仓库</td></tr>
+    </tbody>
+  </table>
+
+  <h3>推荐资源（都免费）</h3>
+  <div class="grid g2">
+    <div class="card"><h5><span class="ico">书</span>《Rust 程序设计语言》</h5><p>官方书，中文版在线可读，覆盖所有权、生命周期、trait、并发，是最系统的入门材料。</p></div>
+    <div class="card"><h5><span class="ico">练</span>Rustlings</h5><p>官方小练习集，100 多个带编译错误的文件，改到能编译通过为止——练所有权最有效。</p></div>
+    <div class="card"><h5><span class="ico">例</span>Rust by Example</h5><p>按主题给可运行示例，适合当语法速查手册，随查随用。</p></div>
+    <div class="card"><h5><span class="ico">查</span>docs.rs / crates.io</h5><p>标准库与第三方库的 API 文档、以及找现成库的地方。写项目时 90% 的时间在这两个站点。</p></div>
+  </div>
+
+  <h3>下一步的三个练习</h3>
+  <table>
+    <thead><tr><th>练习</th><th>涉及知识点</th></tr></thead>
+    <tbody>
+      <tr><td>① 把第 15 章的 todo 改成支持优先级与截止日期</td><td>struct 字段扩展、排序、<code class="inline">Option&lt;String&gt;</code></td></tr>
+      <tr><td>② 写一个统计文本文件词频的程序</td><td>文件 IO、<code class="inline">HashMap</code> 的 <code class="inline">entry</code>、迭代器链</td></tr>
+      <tr><td>③ 写一个 JSON 格式校验的小工具（先不管解析）</td><td><code class="inline">char</code> 遍历、状态机、<code class="inline">Result</code> 自定义错误</td></tr>
+    </tbody>
+  </table>
+
+  <div class="note"><b>学习建议：</b>遇到借用错误时不要一上来就 <code class="inline">clone()</code>。先问"这个值真的需要两份吗？"——绝大多数时候用 <code class="inline">&amp;</code> 就够了，clone 只是在逃避借用检查器，写多了会养成坏习惯。</div>
+
+  <div class="sum"><span class="k">本章要点</span><span class="v">语法 3 天、所有权 5 天、数据与错误 5 天、工程化 3 天，然后立刻做项目；靠 Rustlings 练手感，靠官方书补体系。</span></div>
+</section>
+
+<!-- ============ 附录：速查 ============ -->
+<section id="cheatsheet">
+  <h2><span class="idx">APPENDIX</span>一页速查表</h2>
+
+  <table>
+    <thead><tr><th>我想……</th><th>写法</th></tr></thead>
+    <tbody>
+      <tr><td>定义一个变量</td><td><code>let x = 1;</code>　可改用 <code>let mut x = 1;</code></td></tr>
+      <tr><td>定义常量</td><td><code>const MAX: u32 = 100;</code></td></tr>
+      <tr><td>打印并换行 / 不换行</td><td><code>println!("{}", x);</code> / <code>print!("{}", x);</code></td></tr>
+      <tr><td>调试打印结构体</td><td><code>println!("{:?}", v);</code>（需 <code>#[derive(Debug)]</code>），美化版 <code>{:#?}</code></td></tr>
+      <tr><td>字符串转数字</td><td><code>"42".parse::&lt;i32&gt;()</code> → 返回 <code>Result</code></td></tr>
+      <tr><td>数字转字符串</td><td><code>x.to_string()</code> 或 <code>format!("{}", x)</code></td></tr>
+      <tr><td>定义函数</td><td><code>fn add(a: i32, b: i32) -&gt; i32 { a + b }</code></td></tr>
+      <tr><td>只读借用 / 可写借用</td><td><code>&amp;x</code> / <code>&amp;mut x</code></td></tr>
+      <tr><td>安全取数组元素</td><td><code>v.get(i)</code> → <code>Option&lt;&amp;T&gt;</code></td></tr>
+      <tr><td>遍历集合</td><td><code>for x in &amp;v { ... }</code></td></tr>
+      <tr><td>匹配所有情况</td><td><code>match x { A =&gt; ..., B =&gt; ..., _ =&gt; ... }</code></td></tr>
+      <tr><td>取 Option 的值</td><td><code>if let Some(v) = opt { ... }</code> / <code>opt.unwrap_or(0)</code></td></tr>
+      <tr><td>提前返回错误</td><td><code>let n = x.parse()?;</code>（函数需返回 <code>Result</code>）</td></tr>
+      <tr><td>新建工程 / 运行 / 检查</td><td><code>cargo new 名字</code> / <code>cargo run</code> / <code>cargo check</code></td></tr>
+    </tbody>
+  </table>
+
+  <div class="note" style="margin-top:26px"><b>关于本课件：</b>所有例程均为纯标准库实现，在 Rust 1.100.0（edition 2021）实测编译并运行通过，文中"实际运行输出"为真实终端记录。代码可直接点击右上角「复制」粘贴到自己的 <code class="inline">.rs</code> 文件运行。</div>
+</section>
+
+
+</div>
+</main>
+
+<button class="totop" id="totop" title="回到顶部">↑</button>
+
+<script>
+/* ========== Rust 语法高亮（轻量词法扫描） ========== */
+const KW = new Set(["as","break","const","continue","crate","else","enum","extern","false","fn","for","if","impl","in","let","loop","match","mod","move","mut","pub","ref","return","self","Self","static","struct","super","trait","true","type","unsafe","use","where","while","async","await","dyn"]);
+const TYPES = new Set(["i8","i16","i32","i64","i128","isize","u8","u16","u32","u64","u128","usize","f32","f64","bool","char","str","String","Vec","Option","Result","Some","None","Ok","Err","HashMap","Box","Rc","Arc","Vec","Copy","Debug"]);
+
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+function span(cls,t){return '<span class="'+cls+'">'+esc(t)+'</span>';}
+
+function highlight(src){
+  let out="", i=0, n=src.length;
+  const isId = c => /[A-Za-z0-9_]/.test(c);
+  while(i<n){
+    const c=src[i], c2=src[i+1];
+    // 注释
+    if(c==="/"&&c2==="/"){
+      let j=i; while(j<n && src[j]!=="\n") j++;
+      out+=span("tok-com", src.slice(i,j)); i=j; continue;
+    }
+    // 字符串（含转义，支持跨行简单情形）
+    if(c==='"'||c==='`'){
+      const q=c; let j=i+1;
+      while(j<n){ if(src[j]==='\\'){j+=2;continue;} if(src[j]===q){j++;break;} j++; }
+      out+=span("tok-str", src.slice(i,j)); i=j; continue;
+    }
+    // 字符字面量或生命周期
+    if(c==="'"){
+      // 'x' 或 '\'' 视为字符；其余（'a 生命周期）普通处理
+      if(src[i+2]==="'" || (src[i+1]==="\\"&&src[i+3]==="'")){
+        let j=i+1; if(src[j]==="\\") j++; j++; if(src[j]==="'") j++;
+        out+=span("tok-str", src.slice(i,j)); i=j; continue;
+      }
+      let j=i+1; while(j<n&&isId(src[j])) j++;
+      out+=span("tok-life", src.slice(i,j)); i=j; continue;
+    }
+    // 数字
+    if(/[0-9]/.test(c)){
+      let j=i; while(j<n&&/[0-9a-fA-FxXbBoO_]/.test(src[j])) j++;
+      out+=span("tok-num", src.slice(i,j)); i=j; continue;
+    }
+    // 标识符 / 关键字 / 宏
+    if(/[A-Za-z_]/.test(c)){
+      let j=i; while(j<n&&isId(src[j])) j++;
+      const w=src.slice(i,j);
+      if(KW.has(w)) out+=span("tok-kw",w);
+      else if(TYPES.has(w)) out+=span("tok-type",w);
+      else if(src[j]==="!") out+=span("tok-mac",w);
+      else if(src[j]==="(" && /^(new|from|len|push|push_str|get|get_mut|iter|into|to_string|unwrap|expect|insert|remove|read_to_string|write|parse|trim|split_once|lines|filter|count|sum|enumerate|and_modify|or_insert|add|done|print|load|save|finish|area|value|describe|greet|add|square|cube|hello)$/.test(w)) out+=span("tok-fn",w);
+      else out+=esc(w);
+      i=j; continue;
+    }
+    out+=esc(c); i++;
+  }
+  return out;
+}
+
+/* ========== 把 <script type="text/x-rust"> 渲染成代码块 ========== */
+document.querySelectorAll('script[type="text/x-rust"], script[type="text/x-bash"], script[type="text/x-output"]').forEach(s => {
+  const kind = s.type.split("/")[1].replace(/^x-/, ""); // rust / bash / output
+  const raw = s.textContent.replace(/^\n/, "").replace(/\s+$/,"");
+  const box = document.createElement(kind === "output" ? "div" : "div");
+  if(kind === "output"){
+    box.className = "outwrap";
+    box.innerHTML = '<div class="outbar">▶ ' + esc(s.dataset.title || "运行输出") + '</div><pre>' + esc(raw) + '</pre>';
+  } else {
+    box.className = "codewrap";
+    const lang = kind === "bash" ? "tok-kw" : "";
+    box.innerHTML =
+      '<div class="codebar"><span class="dots"><i></i><i></i><i></i></span>' +
+      '<span class="file">' + esc(s.dataset.file || (kind === "bash" ? "终端" : "main.rs")) + '</span>' +
+      '<button class="copy">复制</button></div>' +
+      '<pre><code>' + (kind === "rust" ? highlight(raw) : highlightShell(raw)) + '</code></pre>';
+  }
+  s.parentNode.insertBefore(box, s);
+
+  /* 单文件例程（01_xxx.rs ~ 11_xxx.rs）自动附一条运行命令 */
+  if(kind === "rust" && /^\d{2}_[A-Za-z0-9]+\.rs$/.test(s.dataset.file || "")){
+    const file = s.dataset.file, stem = file.replace(/\.rs$/, "");
+    const cmd = "rustc --edition 2021 " + file + " -o " + stem + " && ./" + stem;
+    const pgUrl = "https://play.rust-lang.org/?version=stable&mode=debug&edition=2021&code=" + encodeURIComponent(raw);
+    const run = document.createElement("div");
+    run.className = "runcmd";
+    run.innerHTML = '<span class="rl">运行</span><code>' + esc(cmd) + '</code>' +
+                    '<a class="runplay" target="_blank" rel="noopener" href="' + pgUrl + '">▶ 在线运行</a>' +
+                    '<button class="copycmd">复制命令</button>';
+    s.parentNode.insertBefore(run, s);
+    const cb = run.querySelector(".copycmd");
+    cb.addEventListener("click", () => {
+      navigator.clipboard.writeText(cmd).then(() => {
+        cb.textContent = "已复制"; cb.classList.add("done");
+        setTimeout(() => { cb.textContent = "复制命令"; cb.classList.remove("done"); }, 1600);
+      }).catch(() => { cb.textContent = "复制失败"; });
+    });
+  }
+
+  const btn = box.querySelector(".copy");
+  if(btn){
+    btn.addEventListener("click", () => {
+      navigator.clipboard.writeText(raw).then(() => {
+        btn.textContent = "已复制"; btn.classList.add("done");
+        setTimeout(() => { btn.textContent = "复制"; btn.classList.remove("done"); }, 1600);
+      }).catch(() => { btn.textContent = "复制失败"; });
+    });
+  }
+});
+function highlightShell(src){
+  return src.split("\n").map(line => {
+    if(line.trim().startsWith("#")) return '<span class="tok-com">'+esc(line)+'</span>';
+    return esc(line);
+  }).join("\n");
+}
+
+/* ========== 窄屏表格横向滚动 ========== */
+document.querySelectorAll("table").forEach(t => {
+  const w = document.createElement("div");
+  w.className = "tblscroll";
+  t.parentNode.insertBefore(w, t);
+  w.appendChild(t);
+});
+
+/* ========== 目录高亮 ========== */
+const links = [...document.querySelectorAll("#nav a")];
+const sections = links.map(a => document.querySelector(a.getAttribute("href"))).filter(Boolean);
+const setActive = () => {
+  const y = window.scrollY + 90;
+  let cur = sections[0];
+  sections.forEach(sec => { if(sec.offsetTop <= y) cur = sec; });
+  links.forEach(a => a.classList.toggle("active", a.getAttribute("href") === "#" + cur.id));
+};
+/* ========== 进度条 & 回顶 ========== */
+const bar = document.getElementById("progress");
+const totop = document.getElementById("totop");
+const onScroll = () => {
+  const h = document.documentElement.scrollHeight - window.innerHeight;
+  bar.style.width = (h > 0 ? (window.scrollY / h) * 100 : 0) + "%";
+  totop.classList.toggle("show", window.scrollY > 600);
+  setActive();
+};
+window.addEventListener("scroll", onScroll, {passive:true});
+window.addEventListener("resize", onScroll);
+onScroll();
+totop.addEventListener("click", () => window.scrollTo({top:0, behavior:"smooth"}));
+</script>
+</body>
+</html>

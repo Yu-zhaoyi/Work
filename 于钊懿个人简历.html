@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>于钊懿 · 个人简历</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif;
+    background: linear-gradient(135deg, #ffeef4 0%, #fff7e6 35%, #ecf7ff 70%, #f3edff 100%);
+    color: #3d2c3a;
+    padding: 30px 15px;
+    line-height: 1.7;
+  }
+  .resume {
+    max-width: 860px;
+    margin: 0 auto;
+    background: #ffffff;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 10px 35px rgba(255, 93, 143, 0.18);
+  }
+
+  /* ===== 顶部横幅：多巴胺彩虹 ===== */
+  .header {
+    display: table;
+    width: 100%;
+    background: linear-gradient(120deg, #ff5d8f 0%, #ff922b 28%, #fcc419 50%, #51cf66 72%, #339af0 88%, #9775fa 100%);
+    color: #fff;
+    padding: 35px 40px;
+  }
+  .header .photo-cell {
+    display: table-cell;
+    width: 130px;
+    vertical-align: middle;
+  }
+  .header .photo-cell img {
+    width: 120px;
+    height: 150px;
+    object-fit: cover;
+    border-radius: 14px;
+    border: 4px solid rgba(255, 255, 255, 0.85);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+  }
+  .header .info-cell {
+    display: table-cell;
+    vertical-align: middle;
+    padding-left: 30px;
+  }
+  .header h1 { font-size: 34px; letter-spacing: 4px; margin-bottom: 10px; text-shadow: 0 2px 6px rgba(0,0,0,0.2); }
+  .header .subtitle { font-size: 17px; opacity: 0.98; }
+  .header .tags { margin-top: 12px; }
+  .header .tags span {
+    display: inline-block;
+    background: rgba(255, 255, 255, 0.25);
+    border: 1.5px solid rgba(255, 255, 255, 0.65);
+    border-radius: 20px;
+    padding: 4px 14px;
+    font-size: 13px;
+    margin-right: 10px;
+  }
+
+  /* ===== 主体表格 ===== */
+  .body { padding: 30px 40px 40px; }
+  table.resume-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    margin-bottom: 28px;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 2px solid #ffe3ec;
+  }
+  table.resume-table th, table.resume-table td {
+    padding: 13px 18px;
+    vertical-align: middle;
+    font-size: 15px;
+  }
+  .section-title {
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: #fff;
+    border-left: 6px solid rgba(255,255,255,0.55);
+  }
+  .section-title td { padding: 14px 18px; }
+  /* 六个区块糖果色轮换 */
+  .c-pink  { background: linear-gradient(90deg, #ff5d8f, #ff8fab); }
+  .c-orange{ background: linear-gradient(90deg, #ff922b, #ffb74d); }
+  .c-yellow{ background: linear-gradient(90deg, #fcc419, #ffd43b); color: #5c4400 !important; }
+  .c-green { background: linear-gradient(90deg, #51cf66, #69db7c); }
+  .c-blue  { background: linear-gradient(90deg, #339af0, #4dabf7); }
+  .c-purple{ background: linear-gradient(90deg, #9775fa, #b197fc); }
+
+  table.resume-table th.label {
+    width: 110px;
+    background: #fff0f6;
+    color: #d6336c;
+    font-weight: 600;
+    text-align: center;
+    border-bottom: 1px solid #ffe3ec;
+  }
+  td.value {
+    border-bottom: 1px solid #ffeef4;
+    border-left: 1px solid #ffe3ec;
+  }
+  tr:last-child th.label, tr:last-child td.value { border-bottom: none; }
+
+  .skill-row td, .course-row td { border-bottom: 1px solid #ffeef4; }
+  .skill-row:last-child td, .course-row:last-child td { border-bottom: none; }
+
+  .bar {
+    background: #ffe9f0;
+    border-radius: 10px;
+    height: 10px;
+    width: 160px;
+    overflow: hidden;
+    display: inline-block;
+    vertical-align: middle;
+  }
+  .bar i {
+    display: block;
+    height: 100%;
+    border-radius: 10px;
+    background: linear-gradient(90deg, #ff5d8f, #ff922b, #fcc419, #51cf66, #339af0, #9775fa);
+  }
+  .percent { margin-left: 10px; color: #d6336c; font-weight: 600; font-size: 13px; }
+
+  ul.plain { list-style: none; }
+  ul.plain li { padding: 4px 0; }
+  ul.plain li::before {
+    content: "●";
+    color: #ff5d8f;
+    font-size: 10px;
+    margin-right: 8px;
+  }
+  ul.plain li:nth-child(2)::before { color: #ff922b; }
+  ul.plain li:nth-child(3)::before { color: #51cf66; }
+  ul.plain li:nth-child(4)::before { color: #339af0; }
+  .muted { color: #a87a8c; font-size: 13px; }
+
+  /* 自我评价区块 */
+  .eval {
+    background: linear-gradient(135deg, #f3edff, #ecf7ff);
+    border-radius: 14px;
+    padding: 20px 24px;
+    border-left: 5px solid #9775fa;
+  }
+
+  @media (max-width: 600px) {
+    .header { padding: 25px 20px; }
+    .body { padding: 20px; }
+    .header h1 { font-size: 26px; }
+    table.resume-table th.label { width: 90px; font-size: 14px; }
+  }
+</style>
+</head>
+<body>
+<div class="resume">
+
+  <!-- ===== 顶部：照片 + 姓名 ===== -->
+  <div class="header">
+    <div class="photo-cell">
+      <img src="photo.jpg" alt="于钊懿证件照">
+    </div>
+    <div class="info-cell">
+      <h1>于钊懿</h1>
+      <div class="subtitle">沈阳理工大学 · 智能无人系统技术专业</div>
+      <div class="tags">
+        <span>男 · 18岁</span>
+        <span>本科在读</span>
+        <span>智能无人系统方向</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="body">
+
+    <!-- ===== 基本信息 ===== -->
+    <table class="resume-table">
+      <tr class="section-title c-pink"><td colspan="2">个人基本信息</td></tr>
+      <tr>
+        <th class="label">姓　　名</th><td class="value">于钊懿</td>
+      </tr>
+      <tr>
+        <th class="label">性　　别</th><td class="value">男</td>
+      </tr>
+      <tr>
+        <th class="label">年　　龄</th><td class="value">18 岁</td>
+      </tr>
+      <tr>
+        <th class="label">民　　族</th><td class="value">汉族 <span class="muted">（可按实际情况修改）</span></td>
+      </tr>
+      <tr>
+        <th class="label">就读院校</th><td class="value">沈阳理工大学</td>
+      </tr>
+      <tr>
+        <th class="label">专　　业</th><td class="value">智能无人系统技术</td>
+      </tr>
+      <tr>
+        <th class="label">联系电话</th><td class="value">13610844822</td>
+      </tr>
+      <tr>
+        <th class="label">电子邮箱</th><td class="value">m15040547622@163.com</td>
+      </tr>
+    </table>
+
+    <!-- ===== 教育背景 ===== -->
+    <table class="resume-table">
+      <tr class="section-title c-orange"><td colspan="3">教育背景</td></tr>
+      <tr>
+        <th class="label">起止时间</th>
+        <td class="value">2025.09 — 2029.06（预计）</td>
+      </tr>
+      <tr>
+        <th class="label">院校专业</th>
+        <td class="value">沈阳理工大学 · 智能无人系统技术（本科）</td>
+      </tr>
+      <tr>
+        <th class="label">在校状态</th>
+        <td class="value">大一在读，主修无人系统、控制工程与智能感知相关基础课程</td>
+      </tr>
+    </table>
+
+    <!-- ===== 主修课程 ===== -->
+    <table class="resume-table">
+      <tr class="section-title c-yellow"><td colspan="2">主修课程</td></tr>
+      <tr class="course-row">
+        <th class="label">基础课程</th>
+        <td class="value">高等数学、大学物理、线性代数、工程制图、计算机基础</td>
+      </tr>
+      <tr class="course-row">
+        <th class="label">专业课程</th>
+        <td class="value">Python 程序设计、C 语言程序设计、自动控制原理、传感器与检测技术、嵌入式系统基础、无人系统概论</td>
+      </tr>
+    </table>
+
+    <!-- ===== 专业技能 ===== -->
+    <table class="resume-table">
+      <tr class="section-title c-green"><td colspan="3">专业技能</td></tr>
+      <tr class="skill-row">
+        <th class="label">编程基础</th>
+        <td class="value">了解 Python、C 语言基础语法，能完成简单程序编写与调试</td>
+      </tr>
+      <tr class="skill-row">
+        <th class="label">工具使用</th>
+        <td class="value">
+          <table style="width:100%; border-collapse:collapse;">
+            <tr>
+              <td style="width:34%; padding:6px 0;">Python 基础 <span class="bar"><i style="width:45%"></i></span></td>
+              <td style="width:33%; padding:6px 0;">C 语言基础 <span class="bar"><i style="width:35%"></i></span></td>
+              <td style="padding:6px 0;">Office 办公 <span class="bar"><i style="width:60%"></i></span></td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+      <tr class="skill-row">
+        <th class="label">方向兴趣</th>
+        <td class="value">对无人系统、嵌入式控制、机器人感知与算法应用方向有较浓厚兴趣</td>
+      </tr>
+    </table>
+
+    <!-- ===== 校园经历 ===== -->
+    <table class="resume-table">
+      <tr class="section-title c-blue"><td colspan="2">实践与校园经历</td></tr>
+      <tr class="skill-row">
+        <th class="label">班级 / 社团</th>
+        <td class="value">积极参与班级活动与科技类学生社团，协助完成小组学习与项目讨论 <span class="muted">（可补充具体职务与活动）</span></td>
+      </tr>
+      <tr class="skill-row">
+        <th class="label">实践项目</th>
+        <td class="value">跟随课程与社团开展小型程序练习、硬件入门实验，积累动手实践经验 <span class="muted">（可补充具体项目名称）</span></td>
+      </tr>
+    </table>
+
+    <!-- ===== 自我评价 ===== -->
+    <table class="resume-table">
+      <tr class="section-title c-purple"><td>自我评价</td></tr>
+      <tr>
+        <td class="value">
+          <div class="eval">
+            <ul class="plain">
+              <li>性格踏实稳重，学习态度认真，能够按时完成课程学习与任务安排；</li>
+              <li>对智能无人系统领域充满兴趣，乐于动手实践，愿意持续钻研编程与控制相关知识；</li>
+              <li>具备一定的团队协作意识，善于沟通交流，能配合小组完成共同目标；</li>
+              <li>时间观念强，责任心强，面对新知识愿意主动请教、逐步积累。</li>
+            </ul>
+          </div>
+        </td>
+      </tr>
+    </table>
+
+  </div>
+</div>
+</body>
+</html>
